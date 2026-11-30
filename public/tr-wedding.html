@@ -682,28 +682,49 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-2xl mx-auto">
                 <!-- Phong bì 1: Mừng Chú Rể -->
                 <div onclick="openGiftModal('groom')"
-                    class="gift-envelope-card group cursor-pointer glass-card hover:bg-[#F9ECEC]/90 border border-[#E5BAC5] rounded-3xl p-8 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col items-center">
-                    <div class="gift-envelope relative w-28 h-36 mb-4 select-none">
-                        <!-- Thân phong bì giấy mỹ thuật -->
-                        <div
-                            class="envelope-body absolute inset-0 rounded-xl bg-gradient-to-b from-[#FFFDF9] to-[#F5E8D8] border border-[#DFC4A7] shadow-md overflow-hidden">
-                            <!-- Viền trang trí mảnh bên trong -->
-                            <div
-                                class="absolute inset-1.5 rounded-lg border border-dashed border-[#C99E76]/45 pointer-events-none">
-                            </div>
-                            <!-- Đường nếp gấp đáy phong bì -->
-                            <div class="envelope-fold-left"></div>
-                            <div class="envelope-fold-right"></div>
-                            <!-- Ánh kim lướt nhẹ khi hover -->
-                            <div class="envelope-sheen"></div>
+                    class="gift-card group cursor-pointer glass-card hover:bg-[#F9ECEC]/90 border border-[#E5BAC5] rounded-3xl p-8 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col items-center">
+                    <div class="gift-stage relative w-32 h-40 mb-5 select-none flex items-end justify-center">
+                        <!-- Tờ thiệp bên trong nhô nhẹ khi hover -->
+                        <div class="gift-inner-card">
+                            <span class="font-cursive text-lg text-[#8B4A62]">Save The Date</span>
+                            <div class="w-8 h-[1px] bg-[#D4B8CC] my-1"></div>
+                            <span class="text-[9px] uppercase tracking-widest text-[#5B1E31]/70 font-medium">Gửi
+                                Trúc</span>
                         </div>
 
-                        <!-- Nắp tam giác trên cùng -->
-                        <div class="envelope-flap"></div>
+                        <!-- Thân phong bì -->
+                        <div class="gift-pouch">
+                            <!-- Viền khung mảnh bên trong -->
+                            <div class="gift-pouch-border"></div>
 
-                        <!-- Seal sáp dập nổi -->
-                        <div class="wax-seal">
-                            <i class="fas fa-heart text-[11px]"></i>
+                            <!-- Hoa văn nhánh lá góc dưới -->
+                            <svg class="gift-botanical" viewBox="0 0 128 150" fill="none">
+                                <path d="M16 144C22 118 36 98 56 84" stroke="#8B4A62" stroke-opacity="0.35"
+                                    stroke-width="1.2" stroke-linecap="round" />
+                                <path d="M26 122C17 118 13 110 15 103C22 105 27 112 26 122Z" fill="#D896A8"
+                                    fill-opacity="0.45" />
+                                <path d="M35 108C27 101 26 92 30 86C36 90 39 98 35 108Z" fill="#D896A8"
+                                    fill-opacity="0.45" />
+                                <path d="M32 126C41 124 48 128 51 135C44 137 36 133 32 126Z" fill="#8B4A62"
+                                    fill-opacity="0.25" />
+                                <path d="M44 102C53 101 60 105 62 112C55 114 47 110 44 102Z" fill="#8B4A62"
+                                    fill-opacity="0.25" />
+                                <circle cx="58" cy="82" r="2.2" fill="#8B4A62" fill-opacity="0.45" />
+                            </svg>
+
+                            <!-- Nếp gấp chữ V ở đáy -->
+                            <div class="gift-flap-bottom"></div>
+
+                            <!-- Nắp gấp trên cùng -->
+                            <div class="gift-flap-top"></div>
+
+                            <!-- Ánh kim lướt qua -->
+                            <div class="gift-shine"></div>
+                        </div>
+
+                        <!-- Seal sáp chữ T -->
+                        <div class="gift-seal">
+                            <span>T</span>
                         </div>
                     </div>
 
@@ -713,25 +734,42 @@
 
                 <!-- Phong bì 2: Mừng Cô Dâu -->
                 <div onclick="openGiftModal('bride')"
-                    class="gift-envelope-card group cursor-pointer glass-card hover:bg-[#F9ECEC]/90 border border-[#E5BAC5] rounded-3xl p-8 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col items-center">
-                    <div class="gift-envelope relative w-28 h-36 mb-4 select-none">
-                        <!-- Thân phong bì giấy mỹ thuật -->
-                        <div
-                            class="envelope-body absolute inset-0 rounded-xl bg-gradient-to-b from-[#FFFDF9] to-[#F5E8D8] border border-[#DFC4A7] shadow-md overflow-hidden">
-                            <div
-                                class="absolute inset-1.5 rounded-lg border border-dashed border-[#C99E76]/45 pointer-events-none">
-                            </div>
-                            <div class="envelope-fold-left"></div>
-                            <div class="envelope-fold-right"></div>
-                            <div class="envelope-sheen"></div>
+                    class="gift-card group cursor-pointer glass-card hover:bg-[#F9ECEC]/90 border border-[#E5BAC5] rounded-3xl p-8 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col items-center">
+                    <div class="gift-stage relative w-32 h-40 mb-5 select-none flex items-end justify-center">
+                        <!-- Tờ thiệp bên trong nhô nhẹ khi hover -->
+                        <div class="gift-inner-card">
+                            <span class="font-cursive text-lg text-[#8B4A62]">Save The Date</span>
+                            <div class="w-8 h-[1px] bg-[#D4B8CC] my-1"></div>
+                            <span class="text-[9px] uppercase tracking-widest text-[#5B1E31]/70 font-medium">Gửi
+                                Trân</span>
                         </div>
 
-                        <!-- Nắp tam giác trên cùng -->
-                        <div class="envelope-flap"></div>
+                        <!-- Thân phong bì -->
+                        <div class="gift-pouch">
+                            <div class="gift-pouch-border"></div>
 
-                        <!-- Seal sáp dập nổi -->
-                        <div class="wax-seal">
-                            <i class="fas fa-heart text-[11px]"></i>
+                            <svg class="gift-botanical" viewBox="0 0 128 150" fill="none">
+                                <path d="M112 144C106 118 92 98 72 84" stroke="#8B4A62" stroke-opacity="0.35"
+                                    stroke-width="1.2" stroke-linecap="round" />
+                                <path d="M102 122C111 118 115 110 113 103C106 105 101 112 102 122Z" fill="#D896A8"
+                                    fill-opacity="0.45" />
+                                <path d="M93 108C101 101 102 92 98 86C92 90 89 98 93 108Z" fill="#D896A8"
+                                    fill-opacity="0.45" />
+                                <path d="M96 126C87 124 80 128 77 135C84 137 92 133 96 126Z" fill="#8B4A62"
+                                    fill-opacity="0.25" />
+                                <path d="M84 102C75 101 68 105 66 112C73 114 81 110 84 102Z" fill="#8B4A62"
+                                    fill-opacity="0.25" />
+                                <circle cx="70" cy="82" r="2.2" fill="#8B4A62" fill-opacity="0.45" />
+                            </svg>
+
+                            <div class="gift-flap-bottom"></div>
+                            <div class="gift-flap-top"></div>
+                            <div class="gift-shine"></div>
+                        </div>
+
+                        <!-- Seal sáp chữ T -->
+                        <div class="gift-seal">
+                            <span>T</span>
                         </div>
                     </div>
 

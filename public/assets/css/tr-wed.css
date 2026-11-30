@@ -337,21 +337,140 @@ body.envelope-locked {
     z-index: 3;
 }
 
-.gift-envelope-card:hover .wax-seal {
-    transform: translateX(-50%) scale(1.08);
+.gift-stage {
+    perspective: 700px;
 }
 
-/* Hiệu ứng ánh sáng lướt qua mặt thiệp */
-.envelope-sheen {
+.gift-inner-card {
     position: absolute;
-    inset: 0;
-    background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
-    transform: translateX(-120%);
-    transition: transform 0.65s ease;
-    pointer-events: none;
+    bottom: 14px;
+    width: 96px;
+    height: 112px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FDF4F7 100%);
+    border: 1px solid #E5BAC5;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 10px;
+    box-shadow: 0 -4px 12px rgba(91, 30, 49, 0.08);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     z-index: 1;
 }
 
-.gift-envelope-card:hover .envelope-sheen {
-    transform: translateX(120%);
+.gift-card:hover .gift-inner-card {
+    transform: translateY(-20px);
 }
+
+.gift-pouch {
+    position: relative;
+    width: 116px;
+    height: 136px;
+    border-radius: 14px;
+    background: linear-gradient(165deg, #FFFDF9 0%, #F8ECEF 55%, #EFE0E6 100%);
+    border: 1px solid #DFBCC9;
+    box-shadow: 0 10px 22px rgba(91, 30, 49, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    overflow: hidden;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+    z-index: 2;
+}
+
+.gift-card:hover .gift-pouch {
+    transform: translateY(-4px) rotate(-1.5deg);
+    box-shadow: 0 16px 28px rgba(91, 30, 49, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.gift-card:nth-child(2):hover .gift-pouch {
+    transform: translateY(-4px) rotate(1.5deg);
+}
+
+.gift-pouch-border {
+    position: absolute;
+    inset: 5px;
+    border-radius: 10px;
+    border: 1px dashed rgba(139, 74, 98, 0.28);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.gift-botanical {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Nếp gấp chéo hai bên tạo chiều sâu túi */
+.gift-flap-bottom {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(32deg, rgba(139, 74, 98, 0.08) 0%, rgba(139, 74, 98, 0.08) 49.5%, transparent 50%) left bottom / 50% 52% no-repeat,
+        linear-gradient(-32deg, rgba(139, 74, 98, 0.12) 0%, rgba(139, 74, 98, 0.12) 49.5%, transparent 50%) right bottom / 50% 52% no-repeat;
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* Nắp tam giác trên cùng */
+.gift-flap-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 54px;
+    background: linear-gradient(180deg, #F5E6EC 0%, #EAD4DD 100%);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    border-bottom: 1px solid rgba(139, 74, 98, 0.18);
+    z-index: 4;
+}
+
+.gift-card:hover .gift-flap-top {
+    transform: rotateX(145deg);
+}
+
+/* Con dấu sáp dập nổi ở giữa nắp */
+.gift-seal {
+    position: absolute;
+    top: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 30% 28%, #A9607C, #8B4A62 65%, #5B1E31 100%);
+    color: #FDFBF7;
+    font-family: 'Alex Brush', cursive;
+    font-size: 18px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #F7E8EE;
+    box-shadow: 0 4px 10px rgba(91, 30, 49, 0.32), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+    transition: transform 0.35s ease, opacity 0.35s ease;
+    z-index: 5;
+}
+
+.gift-card:hover .gift-seal {
+    transform: translateX(-50%) translateY(-10px) scale(0.95);
+}
+
+.gift-shine {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.6) 50%, transparent 65%);
+    transform: translateX(-130%);
+    transition: transform 0.7s ease;
+    pointer-events: none;
+    z-index: 6;
+}
+
+.gift-card:hover .gift-shine {
+    transform: translateX(130%);
+}
+
