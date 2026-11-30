@@ -202,3 +202,44 @@ function closeLightbox() {
         lightbox.classList.add('hidden');
     }
 }
+
+const GIFT_ACCOUNTS = {
+    groom: {
+        title: 'Mừng Chú Rể Xuân Trúc',
+        bank: 'Ngân hàng - Tên chủ tài khoản chú rể',
+        account: '0123456789',
+        qr: './assets/images/QRTruc.jpg'
+    },
+    bride: {
+        title: 'Mừng Cô Dâu Bảo Trân',
+        bank: 'Ngân hàng - Tên chủ tài khoản cô dâu',
+        account: '9876543210',
+        qr: './assets/images/QRTran.jpg'
+    }
+};
+
+let currentCopiedAccount = '';
+
+function openGiftModal(type) {
+    const data = GIFT_ACCOUNTS[type];
+    const modal = document.getElementById('giftQrModal');
+    if (!data || !modal) return;
+
+    document.getElementById('qrRecipientTitle').textContent = data.title;
+    document.getElementById('qrBankInfo').textContent = data.bank;
+    document.getElementById('qrAccountNumber').textContent = data.account;
+    document.getElementById('qrCodeImg').src = data.qr;
+    currentCopiedAccount = data.account;
+
+    modal.classList.remove('hidden');
+}
+
+function closeGiftModal() {
+    const modal = document.getElementById('giftQrModal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function copyAccountNumber() {
+    if (!currentCopiedAccount || !navigator.clipboard) return;
+    navigator.clipboard.writeText(currentCopiedAccount);
+}
