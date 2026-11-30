@@ -137,32 +137,38 @@ function selectOption(fieldKey, value, textLabel, element) {
     }
 }
 
+const NON_SCROLL_SELECTORS = [
+    'button',
+    'input',
+    'select',
+    'textarea',
+    'a',
+    'form',
+    'nav',
+    'footer',
+    '.glass-card',
+    '.custom-select-wrapper',
+    '.fan-gallery-container',
+    '.fan-image',
+    '#gift-box',
+    '.gift-card',
+    '[onclick*="openGiftModal"]',
+    '#gallery',
+    '#lightbox',
+    '#giftQrModal'
+].join(',');
+
 document.body.addEventListener('click', (e) => {
-    // Nếu thiệp chưa mở (đang khóa), không làm gì cả
+    // Đang khóa phong bì mở thiệp thì không xử lý
     if (document.body.classList.contains('envelope-locked')) return;
 
-    // Nếu người dùng bấm vào nút bấm, input, form, link, selectbox hoặc lightbox, 
-    // thì BỎ QUA, để các tính năng đó hoạt động bình thường 100%.
-    if (
-        e.target.closest('button') ||
-        e.target.closest('input') ||
-        e.target.closest('select') ||
-        e.target.closest('textarea') ||
-        e.target.closest('a') ||
-        e.target.closest('form') ||
-        e.target.closest('.custom-select-wrapper') ||
-        e.target.closest('.lightbox') ||
-        e.target.closest('#lightbox') ||
-        e.target.closest('.fan-gallery-container')
-    ) {
-        return;
-    }
+    // Bấm vào các block xem nội dung hoặc thành phần tương tác thì bỏ qua auto-scroll
+    if (e.target.closest(NON_SCROLL_SELECTORS)) return;
 
-    // Nếu bấm vào vùng trống/nền/chữ trên trang:
     if (isAutoScrolling) {
-        stopAutoScroll(); // Đang lăn -> Bấm vào là DỪNG NGAY
+        stopAutoScroll();
     } else {
-        startAutoScrollToFooter(); // Đang dừng -> Bấm vào là LĂN TIẾP
+        startAutoScrollToFooter();
     }
 });
 
