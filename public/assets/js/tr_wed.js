@@ -206,14 +206,14 @@ function closeLightbox() {
 const GIFT_ACCOUNTS = {
     groom: {
         title: 'Mừng Chú Rể Xuân Trúc',
-        bank: 'Ngân hàng - Tên chủ tài khoản chú rể',
-        account: '0123456789',
+        bank: 'Shinhan Bank - NGUYEN THIEN LE XUAN TRUC',
+        account: '0326733572',
         qr: './assets/images/QRTruc.jpg'
     },
     bride: {
         title: 'Mừng Cô Dâu Bảo Trân',
-        bank: 'Ngân hàng - Tên chủ tài khoản cô dâu',
-        account: '9876543210',
+        bank: 'Vietcombank - PHAM THI BAO TRAN',
+        account: '0631000499594',
         qr: './assets/images/QRTran.jpg'
     }
 };
