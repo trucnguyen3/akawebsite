@@ -255,3 +255,103 @@ body.envelope-locked {
     .pos-img-3 { object-position: center -155px; }
     .pos-img-4 { object-position: center center; }
 }
+
+.gift-envelope {
+    perspective: 600px;
+}
+
+.gift-envelope-card:hover .gift-envelope {
+    transform: translateY(-6px) rotate(-1deg);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gift-envelope-card:nth-child(2):hover .gift-envelope {
+    transform: translateY(-6px) rotate(1deg);
+}
+
+.gift-envelope {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hai mảng tam giác gấp chéo ở phần dưới phong bì */
+.envelope-fold-left,
+.envelope-fold-right {
+    position: absolute;
+    bottom: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    pointer-events: none;
+}
+
+.envelope-fold-left {
+    left: 0;
+    border-width: 62px 0 0 60px;
+    border-color: transparent transparent transparent rgba(217, 186, 155, 0.28);
+}
+
+.envelope-fold-right {
+    right: 0;
+    border-width: 62px 60px 0 0;
+    border-color: transparent rgba(217, 186, 155, 0.34) transparent transparent;
+}
+
+/* Nắp tam giác phía trên */
+.envelope-flap {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    transform-origin: top center;
+    width: 0;
+    height: 0;
+    border-left: 56px solid transparent;
+    border-right: 56px solid transparent;
+    border-top: 46px solid #EFE0CE;
+    filter: drop-shadow(0 2px 3px rgba(91, 30, 49, 0.08));
+    transition: transform 0.35s ease;
+    z-index: 2;
+}
+
+.gift-envelope-card:hover .envelope-flap {
+    transform: translateX(-50%) rotateX(28deg);
+}
+
+/* Dấu niêm phong sáp đỏ mận */
+.wax-seal {
+    position: absolute;
+    top: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 30% 30%, #A65C78, #8B4A62 65%, #653145);
+    color: #FDFBF7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(91, 30, 49, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+    border: 1.5px solid #EED6DF;
+    transition: transform 0.3s ease;
+    z-index: 3;
+}
+
+.gift-envelope-card:hover .wax-seal {
+    transform: translateX(-50%) scale(1.08);
+}
+
+/* Hiệu ứng ánh sáng lướt qua mặt thiệp */
+.envelope-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.65s ease;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.gift-envelope-card:hover .envelope-sheen {
+    transform: translateX(120%);
+}

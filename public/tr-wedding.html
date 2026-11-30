@@ -682,32 +682,61 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-2xl mx-auto">
                 <!-- Phong bì 1: Mừng Chú Rể -->
                 <div onclick="openGiftModal('groom')"
-                    class="group cursor-pointer glass-card hover:bg-[#F9ECEC] border border-[#E5BAC5] rounded-3xl p-8 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col items-center">
-                    <div
-                        class="relative w-24 h-32 mb-4 flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-1.5">
+                    class="gift-envelope-card group cursor-pointer glass-card hover:bg-[#F9ECEC]/90 border border-[#E5BAC5] rounded-3xl p-8 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col items-center">
+                    <div class="gift-envelope relative w-28 h-36 mb-4 select-none">
+                        <!-- Thân phong bì giấy mỹ thuật -->
                         <div
-                            class="w-20 h-28 bg-[#FAF3E8] border border-[#DFC9B2] rounded-lg shadow-md relative flex items-center justify-center">
-                            <div class="w-3 h-3 rotate-45 bg-[#8B4A62]/70 -mt-16"></div>
-                            <i class="fas fa-heart text-[#C89B7B]/60 text-xl mt-4"></i>
+                            class="envelope-body absolute inset-0 rounded-xl bg-gradient-to-b from-[#FFFDF9] to-[#F5E8D8] border border-[#DFC4A7] shadow-md overflow-hidden">
+                            <!-- Viền trang trí mảnh bên trong -->
+                            <div
+                                class="absolute inset-1.5 rounded-lg border border-dashed border-[#C99E76]/45 pointer-events-none">
+                            </div>
+                            <!-- Đường nếp gấp đáy phong bì -->
+                            <div class="envelope-fold-left"></div>
+                            <div class="envelope-fold-right"></div>
+                            <!-- Ánh kim lướt nhẹ khi hover -->
+                            <div class="envelope-sheen"></div>
+                        </div>
+
+                        <!-- Nắp tam giác trên cùng -->
+                        <div class="envelope-flap"></div>
+
+                        <!-- Seal sáp dập nổi -->
+                        <div class="wax-seal">
+                            <i class="fas fa-heart text-[11px]"></i>
                         </div>
                     </div>
+
                     <span class="font-serif font-bold text-lg text-[#4a3043]">Mừng Chú Rể Xuân Trúc</span>
-                    <span class="text-xs text-[#8B4A62] italic mt-1">Nhấn để mở</span>
+                    <span class="text-xs text-[#8B4A62] italic mt-1">Nhấn để mở QR</span>
                 </div>
 
                 <!-- Phong bì 2: Mừng Cô Dâu -->
                 <div onclick="openGiftModal('bride')"
-                    class="group cursor-pointer glass-card hover:bg-[#F9ECEC] border border-[#E5BAC5] rounded-3xl p-8 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col items-center">
-                    <div
-                        class="relative w-24 h-32 mb-4 flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-1.5">
+                    class="gift-envelope-card group cursor-pointer glass-card hover:bg-[#F9ECEC]/90 border border-[#E5BAC5] rounded-3xl p-8 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col items-center">
+                    <div class="gift-envelope relative w-28 h-36 mb-4 select-none">
+                        <!-- Thân phong bì giấy mỹ thuật -->
                         <div
-                            class="w-20 h-28 bg-[#FAF3E8] border border-[#DFC9B2] rounded-lg shadow-md relative flex items-center justify-center">
-                            <div class="w-3 h-3 rotate-45 bg-[#8B4A62]/70 -mt-16"></div>
-                            <i class="fas fa-heart text-[#C89B7B]/60 text-xl mt-4"></i>
+                            class="envelope-body absolute inset-0 rounded-xl bg-gradient-to-b from-[#FFFDF9] to-[#F5E8D8] border border-[#DFC4A7] shadow-md overflow-hidden">
+                            <div
+                                class="absolute inset-1.5 rounded-lg border border-dashed border-[#C99E76]/45 pointer-events-none">
+                            </div>
+                            <div class="envelope-fold-left"></div>
+                            <div class="envelope-fold-right"></div>
+                            <div class="envelope-sheen"></div>
+                        </div>
+
+                        <!-- Nắp tam giác trên cùng -->
+                        <div class="envelope-flap"></div>
+
+                        <!-- Seal sáp dập nổi -->
+                        <div class="wax-seal">
+                            <i class="fas fa-heart text-[11px]"></i>
                         </div>
                     </div>
+
                     <span class="font-serif font-bold text-lg text-[#4a3043]">Mừng Cô Dâu Bảo Trân</span>
-                    <span class="text-xs text-[#8B4A62] italic mt-1">Nhấn để mở</span>
+                    <span class="text-xs text-[#8B4A62] italic mt-1">Nhấn để mở QR</span>
                 </div>
             </div>
 
