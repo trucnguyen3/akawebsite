@@ -2,6 +2,7 @@ let allWishesData = [];
 let liveWishIndex = 0;
 let liveWishInterval = null;
 let isLiveWishesCollapsed = false;
+let isWishFeedPaused = false;
 
 async function loadLatestWishes() {
     const container = document.getElementById('wishesContainer');
@@ -34,10 +35,8 @@ async function loadLatestWishes() {
                 timeAgo: formatTimeAgo(guest.created_at || guest.createdAt || new Date())
             }));
 
-            // Đẩy toàn bộ danh sách lời chúc vào Live Chat box ở góc dưới bên trái
             initLiveWishesStream(normalizedWishes);
 
-            // Nếu còn container cũ thì vẫn render top 3 như cũ
             if (container) {
                 const latestThree = normalizedWishes.slice(0, 3);
                 container.innerHTML = '';
@@ -128,7 +127,30 @@ function escapeHtml(text) {
         .replace(/'/g, '&#039;');
 }
 
+function bindLiveWishPauseEvents() {
+    const feedEl = document.getElementById('liveWishesFeed');
+    if (!feedEl || feedEl.dataset.pauseBound === 'true') return;
+
+    feedEl.dataset.pauseBound = 'true';
+    feedEl.addEventListener('mouseenter', () => {
+        isWishFeedPaused = true;
+    });
+    feedEl.addEventListener('mouseleave', () => {
+        isWishFeedPaused = false;
+    });
+    feedEl.addEventListener('touchstart', () => {
+        isWishFeedPaused = true;
+    }, { passive: true });
+    feedEl.addEventListener('touchend', () => {
+        setTimeout(() => {
+            isWishFeedPaused = false;
+        }, 2500);
+    }, { passive: true });
+}
+
 function initLiveWishesStream(wishesList) {
+    bindLiveWishPauseEvents();
+
     allWishesData = Array.isArray(wishesList) ? wishesList : [];
     const countEl = document.getElementById('liveWishesCount');
     if (countEl) countEl.textContent = allWishesData.length;
@@ -157,25 +179,34 @@ function appendLiveWishBubble(wish) {
     const feed = document.getElementById('liveWishesFeed');
     if (!feed || !wish) return;
 
-    const initialChar = (wish.name || 'K').trim().charAt(0).toUpperCase();
+    const wishName = (wish.name || 'Khách mời').trim();
+    const initialChar = wishName.charAt(0).toUpperCase() || 'K';
+    const isPinned = wishName.toLowerCase() === 'gemma pham';
 
     const item = document.createElement('div');
-    item.className = 'live-wish-item bg-white/85 backdrop-blur-md border border-[#E5BAC5]/80 rounded-2xl px-3 py-2 shadow-sm text-left';
+    item.className = isPinned
+        ? 'live-wish-item bg-[#FFF9FA]/95 backdrop-blur-md border-2 border-[#8B4A62]/60 rounded-2xl px-3 py-2 shadow-sm text-left'
+        : 'live-wish-item bg-white/85 backdrop-blur-md border border-[#E5BAC5]/80 rounded-2xl px-3 py-2 shadow-sm text-left';
+
+    const pinBadge = isPinned
+        ? `<span class="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider bg-[#F8E1E7] text-[#8B4A62] px-1.5 py-0.5 rounded-full border border-[#d4b8cc] ml-1 align-middle"><i class="fas fa-thumbtack text-[8px]"></i> Pinned</span>`
+        : '';
+
     item.innerHTML = `
         <div class="flex items-start gap-2">
             <div class="w-6 h-6 rounded-full bg-[#8B4A62] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                 ${escapeHtml(initialChar)}
             </div>
             <div class="min-w-0 flex-1">
-                <span class="text-xs font-bold text-[#8B4A62] mr-1.5">${escapeHtml(wish.name || 'Khách mời')}</span>
-                <span class="text-xs text-[#33222B] leading-snug break-words">${escapeHtml(wish.message || wish.note || '')}</span>
+                <span class="text-xs font-bold text-[#8B4A62] mr-1">${escapeHtml(wishName)}</span>${pinBadge}
+                <span class="text-xs text-[#33222B] leading-snug break-words ml-1">${escapeHtml(wish.message || wish.note || '')}</span>
             </div>
         </div>
     `;
 
     feed.appendChild(item);
 
-    while (feed.children.length > 15) {
+    while (feed.children.length > 20) {
         feed.removeChild(feed.firstChild);
     }
 
@@ -183,10 +214,15 @@ function appendLiveWishBubble(wish) {
 }
 
 function pushNewWishToLiveStream(name, message) {
-    const newWish = { name, message };
+    const newWish = {
+        name: (name || 'Khách mời').trim(),
+        message: (message || '').trim()
+    };
     allWishesData.unshift(newWish);
+
     const countEl = document.getElementById('liveWishesCount');
     if (countEl) countEl.textContent = allWishesData.length;
+
     appendLiveWishBubble(newWish);
 }
 
@@ -208,16 +244,3 @@ function toggleLiveWishes() {
 }
 
 document.addEventListener('DOMContentLoaded', loadLatestWishes);
-
-let isWishFeedPaused = false;
-
-// Gắn trong DOMContentLoaded hoặc initLiveWishesStream:
-const feedEl = document.getElementById('liveWishesFeed');
-if (feedEl) {
-    feedEl.addEventListener('mouseenter', () => { isWishFeedPaused = true; });
-    feedEl.addEventListener('mouseleave', () => { isWishFeedPaused = false; });
-    feedEl.addEventListener('touchstart', () => { isWishFeedPaused = true; }, { passive: true });
-    feedEl.addEventListener('touchend', () => {
-        setTimeout(() => { isWishFeedPaused = false; }, 2500);
-    }, { passive: true });
-}

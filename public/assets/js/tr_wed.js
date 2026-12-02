@@ -1,246 +1,300 @@
-let allWishesData = [];
-let liveWishIndex = 0;
-let liveWishInterval = null;
-let isLiveWishesCollapsed = false;
-let isWishFeedPaused = false;
+        // COUNTDOWN TIMER LOGIC
+        const weddingDate = new Date("Jan 16, 2027 09:00:00").getTime();
 
-async function loadLatestWishes() {
-    const container = document.getElementById('wishesContainer');
-    const liveFeed = document.getElementById('liveWishesFeed');
-    if (!container && !liveFeed) return;
+        function updateCountdown() {
+            const countdownEl = document.getElementById("countdown");
+            if (!countdownEl) return;
 
-    try {
-        const response = await fetch('https://uat1.akadigital.net/api/rsvp-list');
-        const result = await response.json();
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
 
-        let guestList = [];
-        if (Array.isArray(result)) {
-            guestList = result;
-        } else if (result && Array.isArray(result.data)) {
-            guestList = result.data;
-        } else if (result && Array.isArray(result.list)) {
-            guestList = result.list;
-        }
-
-        if (guestList.length > 0) {
-            const sortedGuests = [...guestList].sort((a, b) => {
-                const timeA = new Date(a.created_at || a.createdAt || a.id || 0);
-                const timeB = new Date(b.created_at || b.createdAt || b.id || 0);
-                return timeB - timeA;
-            });
-
-            const normalizedWishes = sortedGuests.map(guest => ({
-                name: (guest.guest_name || guest.name || guest.fullname || 'Khách mời').trim(),
-                message: (guest.note || guest.message || 'Đã gửi lời chúc phúc đến dâu rể!').trim(),
-                timeAgo: formatTimeAgo(guest.created_at || guest.createdAt || new Date())
-            }));
-
-            initLiveWishesStream(normalizedWishes);
-
-            if (container) {
-                const latestThree = normalizedWishes.slice(0, 3);
-                container.innerHTML = '';
-
-                latestThree.forEach(wish => {
-                    const isPinned = wish.name.toLowerCase() === 'gemma pham';
-                    const pinBadge = isPinned ? `
-                        <span class="inline-flex items-center gap-1 text-[9px] md:text-[10px] font-bold uppercase tracking-wider bg-[#F8E1E7] text-[#8B4A62] px-2 py-0.5 rounded-full border border-[#d4b8cc] shrink-0">
-                            <i class="fas fa-thumbtack text-[8px] md:text-[9px]"></i> Pinned
-                        </span>
-                    ` : '';
-
-                    const cardStyle = isPinned
-                        ? 'bg-[#FFF9FA] border-2 border-[#8B4A62]/50 shadow-md'
-                        : 'bg-white/90 border border-[#d4b8cc]/60 shadow-sm';
-
-                    container.innerHTML += `
-                        <div class="p-3.5 md:p-4 rounded-2xl ${cardStyle} transition hover:shadow-md">
-                            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
-                                <div class="flex items-center gap-2 min-w-0 flex-1">
-                                    <span class="font-bold text-[#8B4A62] text-sm truncate">${escapeHtml(wish.name)}</span>
-                                    ${pinBadge}
-                                </div>
-                                <span class="text-[11px] md:text-xs text-gray-400 shrink-0">${wish.timeAgo}</span>
-                            </div>
-                            <p class="text-gray-700 text-xs md:text-sm italic leading-relaxed break-words overflow-hidden">
-                                "${escapeHtml(wish.message)}"
-                            </p>
-                        </div>
-                    `;
-                });
+            if (distance < 0) {
+                countdownEl.innerHTML = "<div class='text-gold text-2xl font-serif col-span-4'>Hôm nay là Ngày Trọng Đại!</div>";
+                return;
             }
-        } else {
-            const emptyText = 'Chưa có lời chúc nào được gửi. Hãy là người đầu tiên gửi lời chúc nhé!';
-            if (container) {
-                container.innerHTML = `<div class="p-4 text-center text-gray-500 text-sm">${emptyText}</div>`;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            const daysEl = document.getElementById("days");
+            const hoursEl = document.getElementById("hours");
+            const minutesEl = document.getElementById("minutes");
+            const secondsEl = document.getElementById("seconds");
+
+            if (daysEl) daysEl.innerText = days < 10 ? '0' + days : days;
+            if (hoursEl) hoursEl.innerText = hours < 10 ? '0' + hours : hours;
+            if (minutesEl) minutesEl.innerText = minutes < 10 ? '0' + minutes : minutes;
+            if (secondsEl) secondsEl.innerText = seconds < 10 ? '0' + seconds : seconds;
+        }
+
+        // Đợi DOM load xong rồi mới chạy đếm ngược
+        document.addEventListener("DOMContentLoaded", function() {
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        });
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // LIGHTBOX LOGIC
+        function openLightbox(imgSrc) {
+            document.getElementById('lightboxImg').src = imgSrc;
+            document.getElementById('lightbox').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.add('hidden');
+        }
+
+        // AUDIO TOGGLE LOGIC
+        let isPlaying = false;
+        const audio = document.getElementById('weddingAudio');
+        const icon = document.getElementById('musicIcon');
+
+        function toggleAudio() {
+            if (isPlaying) {
+                audio.pause();
+                icon.className = 'fas fa-music';
+            } else {
+                audio.play().catch(e => console.log("Audio play blocked by browser."));
+                icon.className = 'fas fa-pause';
             }
-            initLiveWishesStream([{ name: 'Dâu & Rể', message: emptyText }]);
-        }
-    } catch (error) {
-        console.error('Lỗi khi fetch API lời chúc:', error);
-        const fallbackWishes = [
-            { name: 'Gemma Pham', message: 'Chúc hai em trăm năm hạnh phúc, sớm sinh quý tử nhé!' }
-        ];
-        initLiveWishesStream(fallbackWishes);
-
-        if (container) {
-            container.innerHTML = `
-                <div class="p-4 rounded-2xl bg-[#FFF9FA] border-2 border-[#8B4A62]/50 shadow-md transition">
-                    <div class="flex justify-between items-center mb-1">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-[#8B4A62] text-sm">Gemma Pham</span>
-                            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-[#F8E1E7] text-[#8B4A62] px-2.5 py-0.5 rounded-full border border-[#d4b8cc]">
-                                <i class="fas fa-thumbtack"></i> Pinned
-                            </span>
-                        </div>
-                        <span class="text-xs text-gray-400">Vừa xong</span>
-                    </div>
-                    <p class="text-gray-700 text-sm italic">"Chúc hai em trăm năm hạnh phúc, sớm sinh quý tử nhé!"</p>
-                </div>
-            `;
-        }
-    }
+            isPlaying = !isPlaying;
 }
+        
+// Ẩn/hiện toàn bộ cụm trường thông tin đi lại khi chọn "Không thể tham dự"
+function toggleAttendanceFields() {
+    const attendance = document.getElementById('attendance').value;
+    const attendingFields = document.getElementById('attendingFields');
+    const phoneInput = document.getElementById('guestPhone');
 
-function formatTimeAgo(dateString) {
-    if (!dateString) return 'Vừa xong';
-    const now = new Date();
-    const past = new Date(dateString);
-    const diffInSeconds = Math.floor((now - past) / 1000);
-
-    if (isNaN(diffInSeconds) || diffInSeconds < 60) return 'Vừa xong';
-    const diffInMinutes = Math.floor(diffInSeconds / 60);
-    if (diffInMinutes < 60) return `${diffInMinutes} phút trước`;
-    const diffInHours = Math.floor(diffInMinutes / 60);
-    if (diffInHours < 24) return `${diffInHours} giờ trước`;
-    const diffInDays = Math.floor(diffInHours / 24);
-    return `${diffInDays} ngày trước`;
-}
-
-function escapeHtml(text) {
-    if (!text) return '';
-    return String(text)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
-function bindLiveWishPauseEvents() {
-    const feedEl = document.getElementById('liveWishesFeed');
-    if (!feedEl || feedEl.dataset.pauseBound === 'true') return;
-
-    feedEl.dataset.pauseBound = 'true';
-    feedEl.addEventListener('mouseenter', () => {
-        isWishFeedPaused = true;
-    });
-    feedEl.addEventListener('mouseleave', () => {
-        isWishFeedPaused = false;
-    });
-    feedEl.addEventListener('touchstart', () => {
-        isWishFeedPaused = true;
-    }, { passive: true });
-    feedEl.addEventListener('touchend', () => {
-        setTimeout(() => {
-            isWishFeedPaused = false;
-        }, 2500);
-    }, { passive: true });
-}
-
-function initLiveWishesStream(wishesList) {
-    bindLiveWishPauseEvents();
-
-    allWishesData = Array.isArray(wishesList) ? wishesList : [];
-    const countEl = document.getElementById('liveWishesCount');
-    if (countEl) countEl.textContent = allWishesData.length;
-
-    const feed = document.getElementById('liveWishesFeed');
-    if (!feed || allWishesData.length === 0) return;
-
-    feed.innerHTML = '';
-    liveWishIndex = 0;
-
-    const initialBatch = Math.min(3, allWishesData.length);
-    for (let i = 0; i < initialBatch; i++) {
-        appendLiveWishBubble(allWishesData[liveWishIndex]);
-        liveWishIndex = (liveWishIndex + 1) % allWishesData.length;
-    }
-
-    if (liveWishInterval) clearInterval(liveWishInterval);
-    liveWishInterval = setInterval(() => {
-        if (isLiveWishesCollapsed || isWishFeedPaused || allWishesData.length === 0) return;
-        appendLiveWishBubble(allWishesData[liveWishIndex]);
-        liveWishIndex = (liveWishIndex + 1) % allWishesData.length;
-    }, 3200);
-}
-
-function appendLiveWishBubble(wish) {
-    const feed = document.getElementById('liveWishesFeed');
-    if (!feed || !wish) return;
-
-    const wishName = (wish.name || 'Khách mời').trim();
-    const initialChar = wishName.charAt(0).toUpperCase() || 'K';
-    const isPinned = wishName.toLowerCase() === 'gemma pham';
-
-    const item = document.createElement('div');
-    item.className = isPinned
-        ? 'live-wish-item bg-[#FFF9FA]/95 backdrop-blur-md border-2 border-[#8B4A62]/60 rounded-2xl px-3 py-2 shadow-sm text-left'
-        : 'live-wish-item bg-white/85 backdrop-blur-md border border-[#E5BAC5]/80 rounded-2xl px-3 py-2 shadow-sm text-left';
-
-    const pinBadge = isPinned
-        ? `<span class="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider bg-[#F8E1E7] text-[#8B4A62] px-1.5 py-0.5 rounded-full border border-[#d4b8cc] ml-1 align-middle"><i class="fas fa-thumbtack text-[8px]"></i> Pinned</span>`
-        : '';
-
-    item.innerHTML = `
-        <div class="flex items-start gap-2">
-            <div class="w-6 h-6 rounded-full bg-[#8B4A62] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                ${escapeHtml(initialChar)}
-            </div>
-            <div class="min-w-0 flex-1">
-                <span class="text-xs font-bold text-[#8B4A62] mr-1">${escapeHtml(wishName)}</span>${pinBadge}
-                <span class="text-xs text-[#33222B] leading-snug break-words ml-1">${escapeHtml(wish.message || wish.note || '')}</span>
-            </div>
-        </div>
-    `;
-
-    feed.appendChild(item);
-
-    while (feed.children.length > 20) {
-        feed.removeChild(feed.firstChild);
-    }
-
-    feed.scrollTop = feed.scrollHeight;
-}
-
-function pushNewWishToLiveStream(name, message) {
-    const newWish = {
-        name: (name || 'Khách mời').trim(),
-        message: (message || '').trim()
-    };
-    allWishesData.unshift(newWish);
-
-    const countEl = document.getElementById('liveWishesCount');
-    if (countEl) countEl.textContent = allWishesData.length;
-
-    appendLiveWishBubble(newWish);
-}
-
-function toggleLiveWishes() {
-    const body = document.getElementById('liveWishesBody');
-    const icon = document.getElementById('liveWishesToggleIcon');
-    if (!body || !icon) return;
-
-    isLiveWishesCollapsed = !isLiveWishesCollapsed;
-    if (isLiveWishesCollapsed) {
-        body.classList.add('hidden');
-        icon.className = 'fas fa-chevron-up';
+    if (attendance === 'no') {
+        attendingFields.classList.add('hidden');
+        phoneInput.removeAttribute('required'); // Không bắt buộc sđt nếu không đi
     } else {
-        body.classList.remove('hidden');
-        icon.className = 'fas fa-chevron-down';
-        const feed = document.getElementById('liveWishesFeed');
-        if (feed) feed.scrollTop = feed.scrollHeight;
+        attendingFields.classList.remove('hidden');
+        toggleTransportOptions(); // Check lại điều kiện xe khách
     }
 }
 
-document.addEventListener('DOMContentLoaded', loadLatestWishes);
+// Ẩn/hiện ô SĐT và Điểm đón dựa vào phương tiện
+function toggleTransportOptions() {
+    const transport = document.getElementById('transport').value;
+    const busGroup = document.getElementById('busTransportGroup');
+    const phoneInput = document.getElementById('guestPhone');
+    const attendance = document.getElementById('attendance').value;
+
+    if (attendance === 'yes' && transport === 'xe_khach') {
+        busGroup.classList.remove('hidden');
+        phoneInput.setAttribute('required', 'true');
+    } else {
+        busGroup.classList.add('hidden');
+        phoneInput.removeAttribute('required');
+    }
+}
+
+// Khởi chạy trạng thái ban đầu khi load trang
+document.addEventListener('DOMContentLoaded', function() {
+    toggleAttendanceFields();
+});
+
+// Bật/tắt menu sổ xuống
+function toggleCustomSelect(wrapperId) {
+    const targetWrapper = document.getElementById(wrapperId);
+    const isOpen = targetWrapper.classList.contains('open');
+    
+    // Đóng tất cả các dropdown khác đang mở
+    document.querySelectorAll('.custom-select-wrapper').forEach(w => w.classList.remove('open'));
+    
+    if (!isOpen) {
+        targetWrapper.classList.add('open');
+    }
+}
+
+// Xử lý khi người dùng chọn 1 option
+function selectOption(fieldKey, value, textLabel, element) {
+    // 1. Cập nhật value cho hidden input
+    document.getElementById(fieldKey === 'pickup' ? 'pickupLocation' : fieldKey).value = value;
+    
+    // 2. Cập nhật label hiển thị
+    document.getElementById(`label-${fieldKey}`).innerText = textLabel;
+    
+    // 3. Đổi trạng thái active/selected cho option
+    const optionsContainer = element.parentElement;
+    optionsContainer.querySelectorAll('.custom-option').forEach(opt => opt.classList.remove('selected'));
+    element.classList.add('selected');
+    
+    // 4. Đóng menu
+    element.closest('.custom-select-wrapper').classList.remove('open');
+    
+    // 5. Trigger lại logic ẩn/hiện form của bạn
+    if (fieldKey === 'attendance') {
+        toggleAttendanceFields();
+    } else if (fieldKey === 'transport') {
+        toggleTransportOptions();
+    }
+}
+
+const NON_SCROLL_SELECTORS = [
+    'button',
+    'input',
+    'select',
+    'textarea',
+    'a',
+    'form',
+    'nav',
+    'footer',
+    '.glass-card',
+    '.custom-select-wrapper',
+    '.fan-gallery-container',
+    '.fan-image',
+    '#gift-box',
+    '.gift-card',
+    '[onclick*="openGiftModal"]',
+    '#gallery',
+    '#lightbox',
+    '#giftQrModal',
+    '#liveWishesWrapper'
+].join(',');
+
+document.body.addEventListener('click', (e) => {
+    // Đang khóa phong bì mở thiệp thì không xử lý
+    if (document.body.classList.contains('envelope-locked')) return;
+
+    // Bấm vào các block xem nội dung hoặc thành phần tương tác thì bỏ qua auto-scroll
+    if (e.target.closest(NON_SCROLL_SELECTORS)) return;
+
+    if (isAutoScrolling) {
+        stopAutoScroll();
+    } else {
+        startAutoScrollToFooter();
+    }
+});
+
+function toggleFan(cardElement, event) {
+    // Nếu bấm trúng tấm ảnh thì không đóng/mở quạt nữa
+    if (event.target.classList.contains('fan-image')) return;
+
+    const isOpen = cardElement.classList.contains('fan-active');
+
+    // Đóng tất cả các card đang xòe khác
+    document.querySelectorAll('.glass-card').forEach(card => card.classList.remove('fan-active'));
+
+    // Mở card hiện tại nếu chưa mở
+    if (!isOpen) {
+        cardElement.classList.add('fan-active');
+    }
+}
+
+// Bấm vào từng tấm ảnh trong quạt xòe để phóng to (Lightbox)
+function zoomImage(imgElement, event) {
+    event.stopPropagation(); // Ngăn sự kiện click lan ra ngoài card
+    
+    const imgSrc = imgElement.getAttribute('src');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+
+    if (lightbox && lightboxImg) {
+        lightboxImg.src = imgSrc;
+        lightbox.classList.remove('hidden');
+    }
+}
+
+// Đóng khung phóng to ảnh
+function closeLightbox() {
+    const lightbox = document.getElementById('lightbox');
+    if (lightbox) {
+        lightbox.classList.add('hidden');
+    }
+}
+
+const GIFT_ACCOUNTS = {
+    groom: {
+        title: 'Mừng Chú Rể Xuân Trúc',
+        bank: 'Shinhan Bank - NGUYEN THIEN LE XUAN TRUC',
+        account: '0326733572',
+        qr: './assets/images/QRTruc.jpg'
+    },
+    bride: {
+        title: 'Mừng Cô Dâu Bảo Trân',
+        bank: 'Vietcombank - PHAM THI BAO TRAN',
+        account: '0631000499594',
+        qr: './assets/images/QRTran.jpg'
+    }
+};
+
+let currentCopiedAccount = '';
+
+function openGiftModal(type) {
+    const data = GIFT_ACCOUNTS[type];
+    const modal = document.getElementById('giftQrModal');
+    if (!data || !modal) return;
+
+    document.getElementById('qrRecipientTitle').textContent = data.title;
+    document.getElementById('qrBankInfo').textContent = data.bank;
+    document.getElementById('qrAccountNumber').textContent = data.account;
+    document.getElementById('qrCodeImg').src = data.qr;
+    currentCopiedAccount = data.account;
+
+    modal.classList.remove('hidden');
+}
+
+function closeGiftModal() {
+    const modal = document.getElementById('giftQrModal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function copyAccountNumber() {
+    if (!currentCopiedAccount || !navigator.clipboard) return;
+    navigator.clipboard.writeText(currentCopiedAccount);
+}
+
+function syncScrollButtonIcon(scrolling) {
+    const scrollIcon = document.getElementById('scrollIcon');
+    if (!scrollIcon) return;
+    scrollIcon.className = scrolling ? 'fas fa-pause' : 'fas fa-chevron-down';
+}
+
+function startAutoScrollToFooter() {
+    isAutoScrolling = true;
+    syncScrollButtonIcon(true);
+    if (scrollAnimationId) cancelAnimationFrame(scrollAnimationId);
+
+    let currentScroll = window.pageYOffset || document.documentElement.scrollTop;
+
+    function step() {
+        if (!isAutoScrolling) return;
+
+        currentScroll += 2;
+        window.scrollTo(0, currentScroll);
+
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (currentScroll >= maxScroll || (window.innerHeight + window.scrollY) >= document.body.scrollHeight - 5) {
+            stopAutoScroll();
+            return;
+        }
+
+        scrollAnimationId = requestAnimationFrame(step);
+    }
+
+    scrollAnimationId = requestAnimationFrame(step);
+}
+
+function stopAutoScroll() {
+    isAutoScrolling = false;
+    syncScrollButtonIcon(false);
+    if (scrollAnimationId) {
+        cancelAnimationFrame(scrollAnimationId);
+        scrollAnimationId = null;
+    }
+}
+
+function toggleAutoScroll() {
+    if (isAutoScrolling) {
+        stopAutoScroll();
+    } else {
+        startAutoScrollToFooter();
+    }
+}
