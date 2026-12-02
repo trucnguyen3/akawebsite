@@ -46,6 +46,10 @@ async function handleRSVP(event) {
             toggleAttendanceFields();
             document.getElementById('rsvpSuccess').classList.remove('hidden');
             document.getElementById('rsvpSuccess').scrollIntoView({ behavior: 'smooth' });
+
+            if (typeof pushNewWishToLiveStream === 'function') {
+                pushNewWishToLiveStream(guestName, guestNote);
+            }
         } else {
             alert('Có lỗi xảy ra, vui lòng thử lại.');
         }
