@@ -161,7 +161,7 @@ function initLiveWishesStream(wishesList) {
     feed.innerHTML = '';
     liveWishIndex = 0;
 
-    const initialBatch = Math.min(3, allWishesData.length);
+    const initialBatch = Math.min(5, allWishesData.length);
     for (let i = 0; i < initialBatch; i++) {
         appendLiveWishBubble(allWishesData[liveWishIndex]);
         liveWishIndex = (liveWishIndex + 1) % allWishesData.length;
@@ -185,21 +185,32 @@ function appendLiveWishBubble(wish) {
 
     const item = document.createElement('div');
     item.className = isPinned
-        ? 'live-wish-item bg-[#FFF9FA]/95 backdrop-blur-md border-2 border-[#8B4A62]/60 rounded-2xl px-3 py-2 shadow-sm text-left'
-        : 'live-wish-item bg-white/85 backdrop-blur-md border border-[#E5BAC5]/80 rounded-2xl px-3 py-2 shadow-sm text-left';
+        ? 'live-wish-item bg-[#FFF9FA]/95 backdrop-blur-md border-2 border-[#8B4A62]/60 rounded-2xl px-3.5 py-2.5 shadow-sm text-left'
+        : 'live-wish-item bg-white/90 backdrop-blur-md border border-[#E5BAC5]/80 rounded-2xl px-3.5 py-2.5 shadow-sm text-left';
 
     const pinBadge = isPinned
-        ? `<span class="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider bg-[#F8E1E7] text-[#8B4A62] px-1.5 py-0.5 rounded-full border border-[#d4b8cc] ml-1 align-middle"><i class="fas fa-thumbtack text-[8px]"></i> Pinned</span>`
+        ? `<span class="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider bg-[#F8E1E7] text-[#8B4A62] px-1.5 py-0.5 rounded-full border border-[#d4b8cc] shrink-0"><i class="fas fa-thumbtack text-[8px]"></i> Pinned</span>`
         : '';
 
     item.innerHTML = `
-        <div class="flex items-start gap-2">
-            <div class="w-6 h-6 rounded-full bg-[#8B4A62] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+        <div class="flex items-start gap-2.5">
+            <!-- Avatar chữ cái đầu -->
+            <div class="w-7 h-7 rounded-full bg-[#8B4A62] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                 ${escapeHtml(initialChar)}
             </div>
+
+            <!-- Cột nội dung: Dòng 1 là Tên khách, Dòng 2 là Lời chúc -->
             <div class="min-w-0 flex-1">
-                <span class="text-xs font-bold text-[#8B4A62] mr-1">${escapeHtml(wishName)}</span>${pinBadge}
-                <span class="text-xs text-[#33222B] leading-snug break-words ml-1">${escapeHtml(wish.message || wish.note || '')}</span>
+                <!-- Dòng 1: Tên khách + Pinned -->
+                <div class="flex items-center gap-1.5 mb-1">
+                    <span class="text-xs font-bold text-[#8B4A62] truncate">${escapeHtml(wishName)}</span>
+                    ${pinBadge}
+                </div>
+
+                <!-- Dòng 2: Nội dung lời chúc xuống dòng rõ ràng -->
+                <p class="text-xs text-[#33222B] leading-relaxed break-words whitespace-pre-line">
+                    ${escapeHtml(wish.message || wish.note || '')}
+                </p>
             </div>
         </div>
     `;
