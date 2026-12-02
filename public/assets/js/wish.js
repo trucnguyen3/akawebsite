@@ -112,3 +112,103 @@ function escapeHtml(text) {
 }
 
 document.addEventListener('DOMContentLoaded', loadLatestWishes);
+
+let allWishesData = [];
+let liveWishIndex = 0;
+let liveWishInterval = null;
+let isLiveWishesCollapsed = false;
+
+// Khởi tạo luồng chat lời chúc từ mảng dữ liệu [{ name, message }, ...]
+function initLiveWishesStream(wishesList) {
+    allWishesData = Array.isArray(wishesList) ? wishesList : [];
+    const countEl = document.getElementById('liveWishesCount');
+    if (countEl) countEl.textContent = allWishesData.length;
+
+    const feed = document.getElementById('liveWishesFeed');
+    if (!feed || allWishesData.length === 0) return;
+
+    feed.innerHTML = '';
+    liveWishIndex = 0;
+
+    // Hiển thị sẵn 3 lời chúc đầu tiên để khung không bị trống lúc mới mở
+    const initialBatch = Math.min(3, allWishesData.length);
+    for (let i = 0; i < initialBatch; i++) {
+        appendLiveWishBubble(allWishesData[liveWishIndex]);
+        liveWishIndex = (liveWishIndex + 1) % allWishesData.length;
+    }
+
+    // Tự động đẩy lời chúc tiếp theo mỗi 3.2 giây
+    if (liveWishInterval) clearInterval(liveWishInterval);
+    liveWishInterval = setInterval(() => {
+        if (isLiveWishesCollapsed || allWishesData.length === 0) return;
+        appendLiveWishBubble(allWishesData[liveWishIndex]);
+        liveWishIndex = (liveWishIndex + 1) % allWishesData.length;
+    }, 3200);
+}
+
+// Tạo và chèn 1 bong bóng lời chúc vào luồng chat
+function appendLiveWishBubble(wish) {
+    const feed = document.getElementById('liveWishesFeed');
+    if (!feed || !wish) return;
+
+    const initialChar = (wish.name || 'K').trim().charAt(0).toUpperCase();
+
+    const item = document.createElement('div');
+    item.className = 'live-wish-item bg-white/85 backdrop-blur-md border border-[#E5BAC5]/80 rounded-2xl px-3 py-2 shadow-sm text-left';
+    item.innerHTML = `
+        <div class="flex items-start gap-2">
+            <div class="w-6 h-6 rounded-full bg-[#8B4A62] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                ${escapeHtml(initialChar)}
+            </div>
+            <div class="min-w-0 flex-1">
+                <span class="text-xs font-bold text-[#8B4A62] mr-1.5">${escapeHtml(wish.name || 'Khách mời')}</span>
+                <span class="text-xs text-[#33222B] leading-snug break-words">${escapeHtml(wish.message || wish.note || '')}</span>
+            </div>
+        </div>
+    `;
+
+    feed.appendChild(item);
+
+    // Giữ tối đa 15 tin nhắn trong DOM để trang luôn nhẹ và mượt
+    while (feed.children.length > 15) {
+        feed.removeChild(feed.firstChild);
+    }
+
+    // Tự động cuộn xuống tin nhắn mới nhất
+    feed.scrollTop = feed.scrollHeight;
+}
+
+// Khi khách vừa gửi thêm lời chúc mới ở form RSVP, đẩy ngay lên đầu luồng chat
+function pushNewWishToLiveStream(name, message) {
+    const newWish = { name, message };
+    allWishesData.unshift(newWish);
+    const countEl = document.getElementById('liveWishesCount');
+    if (countEl) countEl.textContent = allWishesData.length;
+    appendLiveWishBubble(newWish);
+}
+
+// Thu gọn / Mở rộng khung chat
+function toggleLiveWishes() {
+    const body = document.getElementById('liveWishesBody');
+    const icon = document.getElementById('liveWishesToggleIcon');
+    if (!body || !icon) return;
+
+    isLiveWishesCollapsed = !isLiveWishesCollapsed;
+    if (isLiveWishesCollapsed) {
+        body.classList.add('hidden');
+        icon.className = 'fas fa-chevron-up';
+    } else {
+        body.classList.remove('hidden');
+        icon.className = 'fas fa-chevron-down';
+        const feed = document.getElementById('liveWishesFeed');
+        if (feed) feed.scrollTop = feed.scrollHeight;
+    }
+}
+
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}

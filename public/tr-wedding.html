@@ -843,6 +843,38 @@
         </div>
     </div>
 
+    <!-- LIVE CHAT WISHES BOX (GÓC DƯỚI BÊN TRÁI) -->
+    <div id="liveWishesWrapper"
+        class="fixed bottom-6 left-6 z-40 w-72 sm:w-80 max-w-[calc(100vw-6.5rem)] pointer-events-auto">
+        <!-- Thanh tiêu đề nhỏ gọn có nút thu gọn/mở rộng -->
+        <div
+            class="flex items-center justify-between mb-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-[#E5BAC5] shadow-sm">
+            <div class="flex items-center gap-2">
+                <span class="relative flex h-2 w-2">
+                    <span
+                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#8B4A62] opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-[#8B4A62]"></span>
+                </span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#4a3043]">
+                    Lời chúc (<span id="liveWishesCount">0</span>)
+                </span>
+            </div>
+            <button type="button" id="toggleLiveWishesBtn" onclick="toggleLiveWishes()"
+                class="w-6 h-6 rounded-full hover:bg-[#e8d6e2] text-[#8B4A62] flex items-center justify-center text-xs transition"
+                title="Thu gọn / Mở rộng lời chúc">
+                <i id="liveWishesToggleIcon" class="fas fa-chevron-down"></i>
+            </button>
+        </div>
+
+        <!-- Khung luồng tin nhắn trôi kiểu YouTube Live -->
+        <div id="liveWishesBody" class="transition-all duration-300 origin-bottom">
+            <div id="liveWishesFeed"
+                class="live-wishes-mask h-48 overflow-y-auto flex flex-col gap-2 pr-1 scroll-smooth">
+                <!-- Các bong bóng lời chúc sẽ được JS đẩy vào đây -->
+            </div>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer class="py-12 bg-emeraldDeep text-white text-center relative z-10 border-t border-gold/30">
         <div class="max-w-4xl mx-auto px-4 space-y-4">
