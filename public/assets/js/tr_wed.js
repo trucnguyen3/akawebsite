@@ -298,3 +298,17 @@ function toggleAutoScroll() {
         startAutoScrollToFooter();
     }
 }
+
+function scrollToTop() {
+    // Dừng auto-scroll nếu đang bật để tránh bị kéo ngược xuống ngay sau đó
+    if (typeof stopAutoScroll === 'function') {
+        stopAutoScroll();
+    } else if (typeof isAutoScrolling !== 'undefined') {
+        isAutoScrolling = false;
+    }
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}

@@ -796,6 +796,11 @@
 
     <!-- Nhóm nút điều khiển nổi ở góc dưới bên phải -->
     <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 items-end">
+        <!-- Nút Lên đầu trang -->
+        <button id="scrollTopBtn" type="button" onclick="scrollToTop()" title="Lên đầu trang"
+            class="w-12 h-12 rounded-full bg-[#e8d6e2] text-[#4a3043] border border-[#d4b8cc] flex items-center justify-center text-base shadow-lg transition-all hover:scale-110 focus:outline-none">
+            <i class="fas fa-arrow-up"></i>
+        </button>
         <!-- Nút Bật/Dừng Auto-Scroll -->
         <button id="scrollToggle" type="button" onclick="toggleAutoScroll()" title="Dừng / Tiếp tục cuộn"
             class="w-12 h-12 rounded-full bg-[#e8d6e2] text-[#4a3043] border border-[#d4b8cc] flex items-center justify-center text-base shadow-lg transition-all hover:scale-110 focus:outline-none">
