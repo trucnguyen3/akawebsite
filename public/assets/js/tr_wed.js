@@ -249,3 +249,51 @@ function copyAccountNumber() {
     if (!currentCopiedAccount || !navigator.clipboard) return;
     navigator.clipboard.writeText(currentCopiedAccount);
 }
+
+function syncScrollButtonIcon(scrolling) {
+    const scrollIcon = document.getElementById('scrollIcon');
+    if (!scrollIcon) return;
+    scrollIcon.className = scrolling ? 'fas fa-pause' : 'fas fa-chevron-down';
+}
+
+function startAutoScrollToFooter() {
+    isAutoScrolling = true;
+    syncScrollButtonIcon(true);
+    if (scrollAnimationId) cancelAnimationFrame(scrollAnimationId);
+
+    let currentScroll = window.pageYOffset || document.documentElement.scrollTop;
+
+    function step() {
+        if (!isAutoScrolling) return;
+
+        currentScroll += 2;
+        window.scrollTo(0, currentScroll);
+
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (currentScroll >= maxScroll || (window.innerHeight + window.scrollY) >= document.body.scrollHeight - 5) {
+            stopAutoScroll();
+            return;
+        }
+
+        scrollAnimationId = requestAnimationFrame(step);
+    }
+
+    scrollAnimationId = requestAnimationFrame(step);
+}
+
+function stopAutoScroll() {
+    isAutoScrolling = false;
+    syncScrollButtonIcon(false);
+    if (scrollAnimationId) {
+        cancelAnimationFrame(scrollAnimationId);
+        scrollAnimationId = null;
+    }
+}
+
+function toggleAutoScroll() {
+    if (isAutoScrolling) {
+        stopAutoScroll();
+    } else {
+        startAutoScrollToFooter();
+    }
+}
