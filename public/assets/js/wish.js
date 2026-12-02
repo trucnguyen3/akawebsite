@@ -147,7 +147,7 @@ function initLiveWishesStream(wishesList) {
 
     if (liveWishInterval) clearInterval(liveWishInterval);
     liveWishInterval = setInterval(() => {
-        if (isLiveWishesCollapsed || allWishesData.length === 0) return;
+        if (isLiveWishesCollapsed || isWishFeedPaused || allWishesData.length === 0) return;
         appendLiveWishBubble(allWishesData[liveWishIndex]);
         liveWishIndex = (liveWishIndex + 1) % allWishesData.length;
     }, 3200);
@@ -208,3 +208,16 @@ function toggleLiveWishes() {
 }
 
 document.addEventListener('DOMContentLoaded', loadLatestWishes);
+
+let isWishFeedPaused = false;
+
+// Gắn trong DOMContentLoaded hoặc initLiveWishesStream:
+const feedEl = document.getElementById('liveWishesFeed');
+if (feedEl) {
+    feedEl.addEventListener('mouseenter', () => { isWishFeedPaused = true; });
+    feedEl.addEventListener('mouseleave', () => { isWishFeedPaused = false; });
+    feedEl.addEventListener('touchstart', () => { isWishFeedPaused = true; }, { passive: true });
+    feedEl.addEventListener('touchend', () => {
+        setTimeout(() => { isWishFeedPaused = false; }, 2500);
+    }, { passive: true });
+}
