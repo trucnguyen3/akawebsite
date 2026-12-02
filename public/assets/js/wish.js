@@ -201,16 +201,11 @@ function appendLiveWishBubble(wish) {
 
             <!-- Cột nội dung: Dòng 1 là Tên khách, Dòng 2 là Lời chúc -->
             <div class="min-w-0 flex-1">
-                <!-- Dòng 1: Tên khách + Pinned -->
-                <div class="flex items-center gap-1.5 mb-1">
+                <div class="flex items-center gap-1.5 mb-0.5">
                     <span class="text-xs font-bold text-[#8B4A62] truncate">${escapeHtml(wishName)}</span>
                     ${pinBadge}
                 </div>
-
-                <!-- Dòng 2: Nội dung lời chúc xuống dòng rõ ràng -->
-                <p class="text-xs text-[#33222B] leading-relaxed break-words whitespace-pre-line">
-                    ${escapeHtml(wish.message || wish.note || '')}
-                </p>
+                <p class="m-0 text-xs text-[#33222B] leading-snug break-words">${escapeHtml((wish.message || wish.note || '').trim())}</p>
             </div>
         </div>
     `;
