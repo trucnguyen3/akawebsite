@@ -34,25 +34,6 @@
     <script src="assets/js/main.js"></script>
     <script>
         window.addEventListener('load', async () => {
-            if (typeof Notification === 'undefined' || typeof Notification.requestPermission !== 'function') {
-                console.warn('Trình duyệt không hỗ trợ Notification API.');
-                return;
-            }
-
-            // Nếu đã quyết định rồi thì không gọi lại để tránh spam alert
-            if (Notification.permission !== 'default') {
-                console.log('Permission hiện tại:', Notification.permission);
-                return;
-            }
-
-            try {
-                const result = await Notification.requestPermission();
-                console.log('Permission:', result);
-                alert(`Trạng thái thông báo: ${result}`);
-            } catch (err) {
-                console.error('requestPermission lỗi:', err);
-            }
-
             clevertap.notifications.push({
                 skipDialog: true,
                 serviceWorkerPath: 'sw.js'
