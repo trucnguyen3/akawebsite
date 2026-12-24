@@ -5,7 +5,7 @@
   "theme_color": "#2563eb",
   "background_color": "#2563eb",
   "icons": [{
-    "src": "/icon-512x512.png",
+    "src": "icons/paper-plane.png",
     "sizes": "512x512",
     "type": "image/png"
   }]
