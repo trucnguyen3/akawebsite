@@ -34,20 +34,37 @@
     <script src="assets/js/main.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const btn = document.getElementById('btn-enable-push');
-            if (!btn) {
-                console.warn('Không tìm thấy #btn-enable-push');
+            const pushBtn = document.getElementById('btn-push');
+            if (!pushBtn) {
+                console.warn('Không tìm thấy #btn-push');
                 return;
             }
 
-            btn.addEventListener('click', () => {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isInstalled = window.navigator.standalone === true ||
+                window.matchMedia('(display-mode: standalone)').matches;
+
+            pushBtn.addEventListener('click', () => {
+                if (isIOS && !isInstalled) {
+                    alert('Bấm Chia sẻ → Thêm vào MH chính, rồi mở từ icon đó nhé.');
+                    return;
+                }
+
                 if (typeof clevertap === 'undefined' || !clevertap?.notifications?.push) {
                     console.warn('CleverTap SDK chưa sẵn sàng.');
                     return;
                 }
+
                 clevertap.notifications.push({
-                    skipDialog: true,
-                    serviceWorkerPath: 'sw.js',
+                    skipDialog: false,
+                    titleText: 'Bạn muốn nhận thông báo?',
+                    bodyText: 'Chúng tôi chỉ gửi những nội dung hữu ích cho bạn.',
+                    okButtonText: 'Đồng ý',
+                    rejectButtonText: 'Để sau',
+                    okButtonColor: '#F28046',
+                    askAgainTimeInSeconds: 5,
+                    serviceWorkerPath: 'sw.js'
                 });
             });
         });
@@ -133,7 +150,7 @@
                         class="px-5 py-2 text-sm font-semibold bg-blue-600 text-white rounded-full shadow-lg shadow-blue-200 hover:bg-blue-700 transition">
                         Đăng ký
                     </button>
-                    <button id="btn-enable-push" type="button"
+                    <button id="btn-push" type="button"
                         class="px-5 py-2 text-sm font-semibold bg-blue-600 text-white rounded-full shadow-lg shadow-blue-200 hover:bg-blue-700 transition">
                         Enable Push
                     </button>
