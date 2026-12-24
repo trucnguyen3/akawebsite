@@ -1,0 +1,12 @@
+{
+  "name": "CleverTap PWA App",
+  "short_name": "CTPWA",
+  "display": "standalone",
+  "theme_color": "#2563eb",
+  "background_color": "#2563eb",
+  "icons": [{
+    "src": "/icon-512x512.png",
+    "sizes": "512x512",
+    "type": "image/png"
+  }]
+}
