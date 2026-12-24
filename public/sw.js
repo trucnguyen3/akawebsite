@@ -1,4 +1,5 @@
 importScripts('https://s3-eu-west-1.amazonaws.com/static.wizrocket.com/js/sw_webpush.js');
+/*
 var config = {
     apiKey: 'AIzaSyDAlWeaejssQz78BqhVxmJapSs7Axgz5xQ',
     messagingSenderId: '822761089009',
@@ -8,3 +9,4 @@ var config = {
     siteid: '183e1413a1409529a3359628eac41949'
 };
 importScripts('//cdnt.netcoresmartech.com/swv4.js');
+*/

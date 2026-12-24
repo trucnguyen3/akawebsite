@@ -1,6 +1,6 @@
-smartech('create', 'ADGMOT35CHFLVDHBJNIG50K96BSUH1PDDQFBSPLEV97HGG26AH0G');
-smartech('register', '183e1413a1409529a3359628eac41949');
-smartech('identify', '');        
+//smartech('create', 'ADGMOT35CHFLVDHBJNIG50K96BSUH1PDDQFBSPLEV97HGG26AH0G');
+//smartech('register', '183e1413a1409529a3359628eac41949');
+//smartech('identify', '');        
 
 var clevertap = { event: [], profile: [], account: [], onUserLogin: [], notifications: [], privacy: [] };
         // replace with the CLEVERTAP_ACCOUNT_ID with the actual ACCOUNT ID value from your Dashboard -> Settings page

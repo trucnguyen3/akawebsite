@@ -142,7 +142,7 @@ function renderUI(user) {
                     window.currentUserEmail = result.data.email;
                     renderUI(result.data);
 
-                    smartech('identify', email)
+                    //smartech('identify', email)
 
                     clevertap.onUserLogin.push({
                         "Site": {
