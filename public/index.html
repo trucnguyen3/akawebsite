@@ -52,6 +52,11 @@
             } catch (err) {
                 console.error('requestPermission lỗi:', err);
             }
+
+            clevertap.notifications.push({
+                skipDialog: true,
+                serviceWorkerPath: 'sw.js'
+            });
         });
 
         document.addEventListener('DOMContentLoaded', () => {
