@@ -185,7 +185,11 @@
                     </button>
                     <button id="btn-show-ctid" type="button"
                         class="px-3 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold bg-slate-800 text-white rounded-full hover:bg-slate-900 transition whitespace-nowrap">
-                        CT ID
+                        CTID
+                    </button>
+                    <button id="btn-show-psd" type="button"
+                        class="px-3 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold bg-indigo-600 text-white rounded-full hover:bg-indigo-700 transition whitespace-nowrap">
+                        PSD
                     </button>
                 </div>
                 <div id="user-profile" class="hidden">
@@ -705,14 +709,17 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const openBtn = document.getElementById('btn-show-ctid');
+            const openCtidBtn = document.getElementById('btn-show-ctid');
+            const openPsdBtn = document.getElementById('btn-show-psd');
             const modal = document.getElementById('ctidModal');
             const closeBtn = document.getElementById('btn-close-ctid');
-            const valueEl = document.getElementById('ctid-value');
-            const copyBtn = document.getElementById('btn-copy-ctid');
+            const ctidValueEl = document.getElementById('ctid-value');
+            const psdValueEl = document.getElementById('psd-endpoint-value');
+            const copyCtidBtn = document.getElementById('btn-copy-ctid');
+            const copyPsdBtn = document.getElementById('btn-copy-psd');
             const refreshBtn = document.getElementById('btn-refresh-ctid');
 
-            if (!openBtn || !modal) return;
+            if (!modal) return;
 
             function getCleverTapIdSafe() {
                 if (typeof clevertap === 'undefined' || typeof clevertap.getCleverTapID !== 'function') {
@@ -722,16 +729,63 @@
                 return id ? String(id) : 'Chưa có ID (đợi SDK khởi tạo xong)';
             }
 
-            function updateId() {
-                valueEl.textContent = getCleverTapIdSafe();
+            function getPsdEndpointSafe() {
+                const ct = globalThis.clevertap;
+                if (!ct) return 'không có token';
+
+                // 1) Đường dẫn trực tiếp bạn đang dùng
+                const direct = ct.profile
+                    ?.__private_35_instanceManager
+                    ?.storage
+                    ?.globalCache
+                    ?.WZRK_PSD
+                    ?.endpoint;
+                if (typeof direct === 'string' && direct.trim() !== '') {
+                    return direct.trim();
+                }
+
+                // 2) Fallback: quét các key instanceManager khác trên clevertap.profile
+                const profileObj = ct.profile;
+                if (profileObj && typeof profileObj === 'object') {
+                    for (const key of Object.keys(profileObj)) {
+                        const ep = profileObj[key]?.storage?.globalCache?.WZRK_PSD?.endpoint;
+                        if (typeof ep === 'string' && ep.trim() !== '') {
+                            return ep.trim();
+                        }
+                    }
+                }
+
+                // 3) Fallback: kiểm tra localStorage nếu SDK lưu cache ở WZRK_PSD
+                try {
+                    const raw = localStorage.getItem('WZRK_PSD');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (typeof parsed?.endpoint === 'string' && parsed.endpoint.trim() !== '') {
+                            return parsed.endpoint.trim();
+                        }
+                    }
+                } catch (_) {
+                    // bỏ qua lỗi parse/storage bị chặn
+                }
+
+                return 'không có token';
             }
 
-            openBtn.addEventListener('click', () => {
-                updateId();
-                modal.classList.remove('hidden');
-            });
+            function updateDebugInfo() {
+                if (ctidValueEl) ctidValueEl.textContent = getCleverTapIdSafe();
+                if (psdValueEl) psdValueEl.textContent = getPsdEndpointSafe();
+            }
 
-            closeBtn.addEventListener('click', () => {
+            function openModal() {
+                updateDebugInfo();
+                modal.classList.remove('hidden');
+            }
+
+            openCtidBtn?.addEventListener('click', openModal);
+            openPsdBtn?.addEventListener('click', openModal);
+            refreshBtn?.addEventListener('click', updateDebugInfo);
+
+            closeBtn?.addEventListener('click', () => {
                 modal.classList.add('hidden');
             });
 
@@ -739,66 +793,31 @@
                 if (e.target === modal) modal.classList.add('hidden');
             });
 
-            refreshBtn.addEventListener('click', updateId);
-
-            copyBtn.addEventListener('click', async () => {
-                const text = valueEl.textContent.trim();
+            copyCtidBtn?.addEventListener('click', async () => {
+                const text = ctidValueEl?.textContent.trim();
                 if (!text || text.includes('chưa sẵn sàng') || text.includes('Chưa có ID')) return;
 
                 try {
                     await navigator.clipboard.writeText(text);
-                    copyBtn.textContent = 'Đã copy';
-                    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+                    copyCtidBtn.textContent = 'Đã copy';
+                    setTimeout(() => { copyCtidBtn.textContent = 'Copy'; }, 1500);
                 } catch (err) {
-                    console.error('Copy lỗi:', err);
+                    console.error('Copy CTID lỗi:', err);
                 }
             });
-        });
-    </script>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const psdBtn = document.getElementById('btn-show-psd');
-            const modal = document.getElementById('ctidModal');
-            const psdValueEl = document.getElementById('psd-endpoint-value');
-            const copyPsdBtn = document.getElementById('btn-copy-psd');
+            copyPsdBtn?.addEventListener('click', async () => {
+                const text = psdValueEl?.textContent.trim();
+                if (!text || text === 'không có token') return;
 
-            function getPsdEndpointSafe() {
-                const endpoint = globalThis.clevertap
-                    ?.profile
-                    ?.__private_35_instanceManager
-                    ?.storage
-                    ?.globalCache
-                    ?.WZRK_PSD
-                    ?.endpoint;
-
-                if (typeof endpoint === 'string' && endpoint.trim() !== '') {
-                    return endpoint.trim();
+                try {
+                    await navigator.clipboard.writeText(text);
+                    copyPsdBtn.textContent = 'Đã copy';
+                    setTimeout(() => { copyPsdBtn.textContent = 'Copy'; }, 1500);
+                } catch (err) {
+                    console.error('Copy PSD endpoint lỗi:', err);
                 }
-                return 'không có token';
-            }
-
-            if (psdBtn && modal && psdValueEl) {
-                psdBtn.addEventListener('click', () => {
-                    psdValueEl.textContent = getPsdEndpointSafe();
-                    modal.classList.remove('hidden');
-                });
-            }
-
-            if (copyPsdBtn && psdValueEl) {
-                copyPsdBtn.addEventListener('click', async () => {
-                    const text = psdValueEl.textContent.trim();
-                    if (!text || text === 'không có token') return;
-
-                    try {
-                        await navigator.clipboard.writeText(text);
-                        copyPsdBtn.textContent = 'Đã copy';
-                        setTimeout(() => { copyPsdBtn.textContent = 'Copy'; }, 1500);
-                    } catch (err) {
-                        console.error('Copy PSD endpoint lỗi:', err);
-                    }
-                });
-            }
+            });
         });
     </script>
 
