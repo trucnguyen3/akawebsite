@@ -169,22 +169,23 @@
                 <a href="#" class="hover:text-blue-600 transition">Hỗ trợ</a>
             </nav>
             <div class="flex items-center gap-4">
-                <div id="auth-buttons" class="flex items-center gap-2">
-                    <button onclick="toggleAuth('login')"
-                        class="px-5 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 rounded-full transition">
+                <div id="auth-buttons"
+                    class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 max-w-[68vw] sm:max-w-none">
+                    <button onclick="toggleAuth('login')" type="button"
+                        class="px-3 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-blue-600 hover:bg-blue-50 rounded-full transition whitespace-nowrap">
                         Đăng nhập
                     </button>
-                    <button onclick="toggleAuth('signup')"
-                        class="px-5 py-2 text-sm font-semibold bg-blue-600 text-white rounded-full shadow-lg shadow-blue-200 hover:bg-blue-700 transition">
+                    <button onclick="toggleAuth('signup')" type="button"
+                        class="px-3 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold bg-blue-600 text-white rounded-full hover:bg-blue-700 transition whitespace-nowrap">
                         Đăng ký
                     </button>
                     <button id="btn-push" type="button"
-                        class="px-5 py-2 text-sm font-semibold bg-blue-600 text-white rounded-full shadow-lg shadow-blue-200 hover:bg-blue-700 transition">
-                        Enable Push
+                        class="px-3 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold bg-blue-600 text-white rounded-full hover:bg-blue-700 transition whitespace-nowrap">
+                        Push
                     </button>
                     <button id="btn-show-ctid" type="button"
-                        class="px-5 py-2 text-sm font-semibold bg-slate-800 text-white rounded-full shadow-lg shadow-slate-200 hover:bg-slate-900 transition">
-                        Get CTID
+                        class="px-3 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold bg-slate-800 text-white rounded-full hover:bg-slate-900 transition whitespace-nowrap">
+                        CT ID
                     </button>
                 </div>
                 <div id="user-profile" class="hidden">
