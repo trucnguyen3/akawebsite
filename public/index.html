@@ -33,9 +33,26 @@
     <script src="assets/js/chat.js"></script>
     <script src="assets/js/main.js"></script>
     <script>
-        const result = await Notification.requestPermission();
-        console.log('Permission:', result);
-        alert(`Trạng thái thông báo: ${result}`);
+        window.addEventListener('load', async () => {
+            if (typeof Notification === 'undefined' || typeof Notification.requestPermission !== 'function') {
+                console.warn('Trình duyệt không hỗ trợ Notification API.');
+                return;
+            }
+
+            // Nếu đã quyết định rồi thì không gọi lại để tránh spam alert
+            if (Notification.permission !== 'default') {
+                console.log('Permission hiện tại:', Notification.permission);
+                return;
+            }
+
+            try {
+                const result = await Notification.requestPermission();
+                console.log('Permission:', result);
+                alert(`Trạng thái thông báo: ${result}`);
+            } catch (err) {
+                console.error('requestPermission lỗi:', err);
+            }
+        });
 
         document.addEventListener('DOMContentLoaded', () => {
             const pushBtn = document.getElementById('btn-push');
@@ -164,6 +181,10 @@
                     <button id="btn-push" type="button"
                         class="px-5 py-2 text-sm font-semibold bg-blue-600 text-white rounded-full shadow-lg shadow-blue-200 hover:bg-blue-700 transition">
                         Enable Push
+                    </button>
+                    <button id="btn-show-ctid" type="button"
+                        class="px-5 py-2 text-sm font-semibold bg-slate-800 text-white rounded-full shadow-lg shadow-slate-200 hover:bg-slate-900 transition">
+                        Get CTID
                     </button>
                 </div>
                 <div id="user-profile" class="hidden">
@@ -635,6 +656,89 @@
             </div>
         </div>
     </div>
+
+    <!-- MODAL HIỂN THỊ CLEVERTAP ID -->
+    <div id="ctidModal"
+        class="fixed inset-0 z-[350] bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl relative">
+            <button id="btn-close-ctid" type="button"
+                class="absolute top-4 right-4 w-9 h-9 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 hover:bg-red-50 hover:text-red-500 transition">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <h3 class="text-lg font-bold text-slate-800 mb-1">CleverTap ID</h3>
+            <p class="text-xs text-slate-500 mb-4">Dùng để debug profile và kiểm tra Web Push trên Dashboard.</p>
+
+            <div
+                class="bg-slate-100 border border-slate-200 rounded-2xl p-4 mb-4 flex items-center justify-between gap-3">
+                <code id="ctid-value" class="text-xs sm:text-sm font-mono font-semibold text-blue-700 break-all">
+                    Đang lấy...
+                </code>
+                <button id="btn-copy-ctid" type="button"
+                    class="shrink-0 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition">
+                    Copy
+                </button>
+            </div>
+
+            <button id="btn-refresh-ctid" type="button"
+                class="w-full py-3 bg-blue-600 text-white text-sm font-bold rounded-2xl hover:bg-blue-700 transition">
+                Làm mới ID
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const openBtn = document.getElementById('btn-show-ctid');
+            const modal = document.getElementById('ctidModal');
+            const closeBtn = document.getElementById('btn-close-ctid');
+            const valueEl = document.getElementById('ctid-value');
+            const copyBtn = document.getElementById('btn-copy-ctid');
+            const refreshBtn = document.getElementById('btn-refresh-ctid');
+
+            if (!openBtn || !modal) return;
+
+            function getCleverTapIdSafe() {
+                if (typeof clevertap === 'undefined' || typeof clevertap.getCleverTapID !== 'function') {
+                    return 'CleverTap SDK chưa sẵn sàng';
+                }
+                const id = clevertap.getCleverTapID();
+                return id ? String(id) : 'Chưa có ID (đợi SDK khởi tạo xong)';
+            }
+
+            function updateId() {
+                valueEl.textContent = getCleverTapIdSafe();
+            }
+
+            openBtn.addEventListener('click', () => {
+                updateId();
+                modal.classList.remove('hidden');
+            });
+
+            closeBtn.addEventListener('click', () => {
+                modal.classList.add('hidden');
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.add('hidden');
+            });
+
+            refreshBtn.addEventListener('click', updateId);
+
+            copyBtn.addEventListener('click', async () => {
+                const text = valueEl.textContent.trim();
+                if (!text || text.includes('chưa sẵn sàng') || text.includes('Chưa có ID')) return;
+
+                try {
+                    await navigator.clipboard.writeText(text);
+                    copyBtn.textContent = 'Đã copy';
+                    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+                } catch (err) {
+                    console.error('Copy lỗi:', err);
+                }
+            });
+        });
+    </script>
 
     <script src="./assets/js/web-push-permission.js" defer></script>
 </body>
