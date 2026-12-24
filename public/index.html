@@ -35,7 +35,7 @@
     <script>
         window.addEventListener('load', async () => {
             clevertap.notifications.push({
-                skipDialog: true,
+                skipDialog: false,
                 serviceWorkerPath: 'sw.js'
             });
         });
@@ -64,7 +64,7 @@
                 }
 
                 clevertap.notifications.push({
-                    skipDialog: false,
+                    skipDialog: true,
                     serviceWorkerPath: 'sw.js'
                 });
             });
