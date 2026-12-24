@@ -8,15 +8,6 @@ var clevertap = { event: [], profile: [], account: [], onUserLogin: [], notifica
         clevertap.privacy.push({ optOut: false }); //set the flag to true, if the user of the device opts out of sharing their data
         clevertap.privacy.push({ useIP: false }); //set the flag to true, if the user agrees to share their IP data
         clevertap.privacy.push({ serviceWorkerPath: "/sw.js" });
-        clevertap.notifications.push({
-            "titleText": "Would you like to receive Push Notifications?",
-            "bodyText": "We promise to only send you relevant content and give you updates on your transactions",
-            "okButtonText": "Sign me up!",
-            "rejectButtonText": "No thanks",
-            "okButtonColor": "#F28046",
-            "askAgainTimeInSeconds": 5,
-            "serviceWorkerPath": "/sw.js" // path to your custom service worker file
-        });
         (function () {
             var wzrk = document.createElement('script');
             wzrk.type = 'text/javascript';
