@@ -187,6 +187,10 @@
                         class="px-3 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold bg-slate-800 text-white rounded-full hover:bg-slate-900 transition whitespace-nowrap">
                         CT ID
                     </button>
+                    <button id="btn-show-psd" type="button"
+                        class="px-3 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold bg-indigo-600 text-white rounded-full hover:bg-indigo-700 transition whitespace-nowrap">
+                        PSD
+                    </button>
                 </div>
                 <div id="user-profile" class="hidden">
                 </div>
@@ -681,6 +685,21 @@
                 </button>
             </div>
 
+            <div
+                class="bg-slate-100 border border-slate-200 rounded-2xl p-4 mb-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-[11px] font-bold uppercase text-slate-400 mb-1">WZRK_PSD Endpoint</p>
+                    <code id="psd-endpoint-value"
+                        class="text-xs sm:text-sm font-mono font-semibold text-indigo-700 break-all">
+                        không có token
+                    </code>
+                </div>
+                <button id="btn-copy-psd" type="button"
+                    class="shrink-0 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition">
+                    Copy
+                </button>
+            </div>
+
             <button id="btn-refresh-ctid" type="button"
                 class="w-full py-3 bg-blue-600 text-white text-sm font-bold rounded-2xl hover:bg-blue-700 transition">
                 Làm mới ID
@@ -738,6 +757,52 @@
                     console.error('Copy lỗi:', err);
                 }
             });
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const psdBtn = document.getElementById('btn-show-psd');
+            const modal = document.getElementById('ctidModal');
+            const psdValueEl = document.getElementById('psd-endpoint-value');
+            const copyPsdBtn = document.getElementById('btn-copy-psd');
+
+            function getPsdEndpointSafe() {
+                const endpoint = globalThis.clevertap
+                    ?.profile
+                    ?.__private_35_instanceManager
+                    ?.storage
+                    ?.globalCache
+                    ?.WZRK_PSD
+                    ?.endpoint;
+
+                if (typeof endpoint === 'string' && endpoint.trim() !== '') {
+                    return endpoint.trim();
+                }
+                return 'không có token';
+            }
+
+            if (psdBtn && modal && psdValueEl) {
+                psdBtn.addEventListener('click', () => {
+                    psdValueEl.textContent = getPsdEndpointSafe();
+                    modal.classList.remove('hidden');
+                });
+            }
+
+            if (copyPsdBtn && psdValueEl) {
+                copyPsdBtn.addEventListener('click', async () => {
+                    const text = psdValueEl.textContent.trim();
+                    if (!text || text === 'không có token') return;
+
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        copyPsdBtn.textContent = 'Đã copy';
+                        setTimeout(() => { copyPsdBtn.textContent = 'Copy'; }, 1500);
+                    } catch (err) {
+                        console.error('Copy PSD endpoint lỗi:', err);
+                    }
+                });
+            }
         });
     </script>
 
