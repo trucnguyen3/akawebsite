@@ -33,6 +33,10 @@
     <script src="assets/js/chat.js"></script>
     <script src="assets/js/main.js"></script>
     <script>
+        const result = await Notification.requestPermission();
+        console.log('Permission:', result);
+        alert(`Trạng thái thông báo: ${result}`);
+
         document.addEventListener('DOMContentLoaded', () => {
             const pushBtn = document.getElementById('btn-push');
             if (!pushBtn) {
