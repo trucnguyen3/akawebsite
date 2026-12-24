@@ -32,6 +32,16 @@
     <script src="assets/js/auth.js"></script>
     <script src="assets/js/chat.js"></script>
     <script src="assets/js/main.js"></script>
+    <script>
+        function requestPushCT() {
+            document.getElementById('btn-enable-push').addEventListener('click', () => {
+                clevertap.notifications.push({
+                    skipDialog: true,
+                    serviceWorkerPath: '/sw.js'
+                });
+            });
+        }
+    </script>
 
 </head>
 
@@ -112,6 +122,10 @@
                     <button onclick="toggleAuth('signup')"
                         class="px-5 py-2 text-sm font-semibold bg-blue-600 text-white rounded-full shadow-lg shadow-blue-200 hover:bg-blue-700 transition">
                         Đăng ký
+                    </button>
+                    <button onclick="requestPushCT()"
+                        class="px-5 py-2 text-sm font-semibold bg-blue-600 text-white rounded-full shadow-lg shadow-blue-200 hover:bg-blue-700 transition">
+                        Enable Push
                     </button>
                 </div>
                 <div id="user-profile" class="hidden">
