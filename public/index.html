@@ -712,6 +712,12 @@
         </div>
     </div>
 
+    <!-- Nút mở lại modal ở góc dưới bên phải -->
+    <button id="ct-push-toggle-btn" type="button"
+        style="position:fixed;right:16px;bottom:16px;z-index:99998;border:0;background:#111;color:#fff;padding:10px 14px;border-radius:999px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.22);">
+        Push Log
+    </button>
+
     <div id="ct-push-modal"
         style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.5);align-items:center;justify-content:center;font-family:system-ui,sans-serif;">
         <div
@@ -729,35 +735,66 @@
 
     <script>
         (function () {
+            const LOG_STORAGE_KEY = 'ct_last_push_log';
             const modal = document.getElementById('ct-push-modal');
             const tbody = document.getElementById('ct-push-modal-body');
             const closeBtn = document.getElementById('ct-push-modal-close');
+            const toggleBtn = document.getElementById('ct-push-toggle-btn');
+
+            let lastDetail = null;
+            try {
+                const saved = localStorage.getItem(LOG_STORAGE_KEY);
+                if (saved) lastDetail = JSON.parse(saved);
+            } catch (e) { }
 
             function openModal(detail) {
-                const rows = [['Event', detail.event], ...Object.entries(detail).filter(([k]) => k !== 'event')];
-                tbody.innerHTML = rows.map(([k, v]) => `
-          <tr>
-            <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;font-weight:600;width:120px;">${k}</td>
-            <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;word-break:break-all;">${String(v)}</td>
-          </tr>
-        `).join('');
+                if (!detail) {
+                    tbody.innerHTML = `
+            <tr>
+              <td colspan="2" style="padding:10px 8px;color:#64748b;">Chưa có event Web Push Permission nào được log.</td>
+            </tr>
+          `;
+                } else {
+                    const rows = [['Event', detail.event], ...Object.entries(detail).filter(([k]) => k !== 'event')];
+                    tbody.innerHTML = rows.map(([k, v]) => `
+            <tr>
+              <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;font-weight:600;width:120px;">${k}</td>
+              <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;word-break:break-all;">${String(v)}</td>
+            </tr>
+          `).join('');
+                }
                 modal.style.display = 'flex';
             }
 
             closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
             modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
 
-            window.addEventListener('ct:push-permission', (e) => openModal(e.detail));
+            toggleBtn.addEventListener('click', () => openModal(lastDetail));
+
+            window.addEventListener('ct:push-permission', (e) => {
+                lastDetail = { ...e.detail, LoggedAt: new Date().toLocaleString() };
+                try {
+                    localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(lastDetail));
+                } catch (err) { }
+                openModal(lastDetail);
+            });
 
             // Debug nhanh trong Console nếu muốn test mở modal mà không cần đổi quyền:
-            window.__openCtPushModal = (detail) => openModal(detail || {
-                event: 'Web Push Permission',
-                Status: 'granted',
-                Permission: 'granted',
-                Source: 'prompt',
-                Browser: navigator.userAgent,
-                Page: location.pathname,
-            });
+            window.__openCtPushModal = (detail) => {
+                lastDetail = detail || {
+                    event: 'Web Push Permission',
+                    Status: 'granted',
+                    Permission: 'granted',
+                    Source: 'prompt',
+                    Browser: navigator.userAgent,
+                    Page: location.pathname,
+                    LoggedAt: new Date().toLocaleString(),
+                };
+                try {
+                    localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(lastDetail));
+                } catch (err) { }
+                openModal(lastDetail);
+            };
         })();
     </script>
 
