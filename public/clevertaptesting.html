@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="manifest" href="/manifest.json">
+  <title>CleverTap Web SDK Demo</title>
+
+  <!-- CleverTap Web SDK -->
+  <script type="text/javascript">
+    var clevertap = { event: [], profile: [], account: [], onUserLogin: [], notifications: [], privacy: [] };
+    // replace with the CLEVERTAP_ACCOUNT_ID with the actual ACCOUNT ID value from your Dashboard -> Settings page
+    clevertap.account.push({ "id": "5WK-R88-W96Z" }, "eu1");
+    clevertap.privacy.push({ optOut: false }); //set the flag to true, if the user of the device opts out of sharing their data
+    clevertap.privacy.push({ useIP: false }); //set the flag to true, if the user agrees to share their IP data
+    (function () {
+      var wzrk = document.createElement('script');
+      wzrk.type = 'text/javascript';
+      wzrk.async = true;
+      wzrk.src = ('https:' == document.location.protocol ? 'https://d2r1yp2w7bby2u.cloudfront.net' : 'http://static.clevertap.com') + '/js/clevertap.min.js';
+      var s = document.getElementsByTagName('script')[0];
+      s.parentNode.insertBefore(wzrk, s);
+    })();
+  </script>
+  <script>
+    (function () {
+      if (window.__ctPushTracking) return;
+      window.__ctPushTracking = true;
+
+      const EVENT_NAME = 'Web Push Permission';
+      const STORAGE_KEY = 'ct_last_push_status';
+
+      function getPushStatus() {
+        if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+          return 'unsupported';
+        }
+        return Notification.permission;
+      }
+
+      async function getPushToken() {
+        try {
+          for (let i = 0; i < 5; i++) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            const sub = reg && reg.pushManager && await reg.pushManager.getSubscription();
+            if (sub) return sub.endpoint;
+            await new Promise(resolve => setTimeout(resolve, 1000));
+          }
+        } catch (e) { }
+        return null;
+      }
+
+      function readLastStatus() {
+        try {
+          return { ok: true, value: localStorage.getItem(STORAGE_KEY) };
+        } catch (e) {
+          return { ok: false, value: null };
+        }
+      }
+
+      async function trackPushStatus(source) {
+        const current = getPushStatus();
+        if (current !== 'granted' && current !== 'denied') return;
+
+        const before = readLastStatus();
+        if (!before.ok || before.value === current) return;
+
+        const token = current === 'granted' ? await getPushToken() : null;
+
+        if (getPushStatus() !== current) return;
+        const last = readLastStatus();
+        if (!last.ok || last.value === current) return;
+        if (!window.clevertap || !window.clevertap.event) return;
+
+        try {
+          localStorage.setItem(STORAGE_KEY, current);
+        } catch (e) {
+          return;
+        }
+
+        const status = (current === 'denied' && last.value === 'granted')
+          ? 're-unsubscribed'
+          : current;
+
+        window.clevertap.event.push(EVENT_NAME, {
+          Status: status,       // granted | denied | re-unsubscribed
+          Permission: current,  // granted | denied
+          Source: source,       // init | prompt | settings_change | return_to_page
+          PushToken: token ? token.slice(-32) : 'none',
+          Browser: navigator.userAgent,
+          Page: location.pathname,
+        });
+      }
+
+      async function watchPermissionChange() {
+        if (!navigator.permissions || !('Notification' in window)) return;
+        try {
+          let lastSeen = Notification.permission;
+          const p = await navigator.permissions.query({ name: 'notifications' });
+          p.onchange = () => {
+            const source = lastSeen === 'default' ? 'prompt' : 'settings_change';
+            lastSeen = Notification.permission;
+            trackPushStatus(source);
+          };
+        } catch (e) { }
+      }
+
+      function init() {
+        trackPushStatus('init');
+        watchPermissionChange();
+        // Dự phòng cho trình duyệt không bắn onchange
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') trackPushStatus('return_to_page');
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+  <script>
+
+    clevertap.notifications.push({
+      "titleText": "Would you like to receive Push Notifications?",
+      "bodyText": "We promise to only send you relevant content and give you updates on your transactions",
+      "okButtonText": "Sign me up!",
+      "rejectButtonText": "No thanks",
+      "okButtonColor": "#F28046",
+      "askAgainTimeInSeconds": 5,
+      "serviceWorkerPath": "/serviceworker.js",
+
+    });
+
+  </script>
+  <script>
+    document.addEventListener("CT_web_native_display", function (event) {
+
+      console.log(event.detail);
+      const kv = event.detail.kv;
+
+      if (!kv) return;
+      const banners = [];
+      for (let i = 1; i <= 6; i++) {
+
+        // banner1 có dấu :
+        const key = (i === 1) ? "banner1:" : "banner" + i;
+
+        if (kv[key]) {
+
+          try {
+
+            banners.push(JSON.parse(kv[key]));
+
+          } catch (e) {
+
+            console.error("Parse lỗi:", key);
+
+          }
+
+        }
+
+      }
+      renderBanner(banners);
+
+    });
+
+    function renderBanner(banners) {
+
+      const container = document.getElementById("container_native_display");
+
+      container.innerHTML = "";
+
+      banners.forEach(function (item) {
+
+        container.innerHTML += `
+            <div class="banner">
+
+                <a href="${item.urlExternal}" target="_blank">
+
+                    <img src="${item.imageVNI}" alt="${item.name}">
+
+                </a>
+
+            </div>
+        `;
+
+      });
+
+    }
+    function renderBanner(banners) {
+
+      const container = document.getElementById("container_native_display");
+
+      container.innerHTML = "";
+
+      banners.forEach(item => {
+
+        container.innerHTML += `
+
+        <div class="card">
+
+            <img src="${item.imageVNI}" alt="${item.name}">
+
+            <div class="card-content">
+
+                <div class="card-title">
+
+                    ${item.name}
+
+                </div>
+
+                <div class="card-desc">
+
+                    <strong>Service:</strong> ${item.serviceType}<br>
+                    <strong>Action:</strong> ${item.action}
+
+                </div>
+
+                <a class="card-button"
+                   href="${item.urlExternal}"
+                   target="_blank">
+
+                   View Detail →
+
+                </a>
+
+            </div>
+
+        </div>
+
+        `;
+
+      });
+
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 24px;
+
+    }
+
+    h2 {
+      margin-top: 32px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 6px 0 12px 0;
+    }
+
+    button {
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6f9;
+      padding: 30px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #009B3A;
+    }
+
+    #container_native_display {
+
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      max-width: 1200px;
+      margin: auto;
+
+    }
+
+    .card {
+
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .12);
+      transition: .25s;
+
+    }
+
+    .card:hover {
+
+      transform: translateY(-5px);
+
+    }
+
+    .card img {
+
+      width: 100%;
+      display: block;
+
+    }
+
+    .card-content {
+
+      padding: 18px;
+
+    }
+
+    .card-title {
+
+      font-size: 18px;
+      font-weight: bold;
+      color: #222;
+      line-height: 1.4;
+      margin-bottom: 10px;
+
+    }
+
+    .card-desc {
+
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 20px;
+
+    }
+
+    .card-button {
+
+      display: inline-block;
+      background: #00A651;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+
+    }
+
+    .card-button:hover {
+
+      background: #008944;
+
+    }
+
+    @media(max-width:768px) {
+
+      #container_native_display {
+
+        grid-template-columns: 1fr;
+
+      }
+
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f5f5f5;
+    }
+
+    .wrapper {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .left-panel {
+      flex: 1;
+      max-width: 50%;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
+    }
+
+    .right-panel {
+      flex: 1;
+      max-width: 50%;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
+    }
+
+    /* Form */
+
+    .left-panel input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .left-panel button {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 20px;
+      background: #009B3A;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .left-panel button:hover {
+      background: #007d2f;
+    }
+
+    .left-panel h2 {
+      margin: 20px 0 15px;
+    }
+
+    /* Mobile */
+
+    @media (max-width:768px) {
+
+      .wrapper {
+        flex-direction: column;
+      }
+
+      .left-panel,
+      .right-panel {
+        max-width: 100%;
+        width: 100%;
+      }
+
+    }
+  </style>
+</head>
+
+<body>
+  <h1>CleverTap Web SDK Test</h1>
+
+  <!-- Event Tracking -->
+
+  <div class="wrapper">
+
+    <div class="left-panel">
+      <div class="container_float"></div>
+      <h2>Event</h2>
+
+      <input type="text" id="eventName" placeholder="Nhập tên event" />
+      <input type="text" id="eventProductID" placeholder="Nhập giá trị ProductID" />
+      <button onclick="trackEvent()">Add Event</button>
+
+      <h2>User Login</h2>
+
+      <input type="text" id="identity" placeholder="Identity (User ID / Profile ID)" />
+      <input type="text" id="email" placeholder="Email" />
+      <input type="text" id="phone" placeholder="Phone (VD: +84901234567)" />
+
+      <button onclick="loginUser()">Login</button>
+
+    </div>
+
+    <div id="container_native_display" class="right-panel">
+
+    </div>
+
+  </div>
+  <script>
+
+
+
+    setTimeout(() => {
+      const backgroundOption = clevertap.defineVariable(
+        "background_option",
+        "#FFFFFF,#006B4F"
+      );
+      clevertap.fetchVariables(() => {
+
+        const value = backgroundOption.getValue();
+        alert(value);
+        const [backgroundColor, textColor] = value
+          .split(",")
+          .map(color => color.trim());
+
+        // Body
+        document.body.style.backgroundColor = backgroundColor;
+        document.body.style.color = textColor;
+
+        // Tiêu đề
+        document.querySelectorAll("h1, h2").forEach(el => {
+          el.style.color = textColor;
+        });
+
+        // Panel
+        document.querySelectorAll(".left-panel, .right-panel").forEach(el => {
+          el.style.backgroundColor = backgroundColor;
+          el.style.color = textColor;
+        });
+
+        // Input
+        document.querySelectorAll("input").forEach(el => {
+          el.style.backgroundColor = backgroundColor;
+          el.style.color = textColor;
+          el.style.borderColor = textColor;
+        });
+
+        // Button bên trái
+        document.querySelectorAll(".left-panel button").forEach(el => {
+          el.style.backgroundColor = textColor;
+          el.style.color = backgroundColor;
+          el.style.border = `1px solid ${textColor}`;
+        });
+
+        // Card
+        document.querySelectorAll(".card").forEach(el => {
+          el.style.backgroundColor = backgroundColor;
+          el.style.color = textColor;
+        });
+
+        // Card Title
+        document.querySelectorAll(".card-title").forEach(el => {
+          el.style.color = textColor;
+        });
+
+        // Card Desc
+        document.querySelectorAll(".card-desc").forEach(el => {
+          el.style.color = textColor;
+        });
+
+        // Button trong Card
+        document.querySelectorAll(".card-button").forEach(el => {
+          el.style.backgroundColor = textColor;
+          el.style.color = backgroundColor;
+        });
+
+      });
+    }
+
+      , 1000);
+
+
+    // Fetch Remote Config
+
+  </script>
+
+  <script>
+    function trackEvent() {
+      var eventName = document.getElementById('eventName').value;
+
+      if (!eventName) {
+        alert('Vui lòng nhập tên event');
+        return;
+      }
+
+      clevertap.event.push(eventName, {
+        "type": "50",
+        "ProductID": document.getElementById('eventProductID').value
+      });
+      console.log('Event sent:', eventName);
+      alert('Đã gửi event: ' + eventName);
+    }
+
+    function loginUser() {
+      var identity = document.getElementById('identity').value;
+      var email = document.getElementById('email').value;
+      var phone = document.getElementById('phone').value;
+
+      if (!identity) {
+        alert('Identity là bắt buộc');
+        return;
+      }
+
+      var profile = {
+        Identity: identity,
+        DOB: new Date()
+      };
+
+      if (email) profile.Email = email;
+      if (phone) profile.Phone = phone;
+      profile.Name = 'Thu';
+      profile.cif = '5212173';
+      clevertap.onUserLogin.push({
+        Site: profile
+      });
+
+      console.log('Login called:', profile);
+      alert('Đã gọi onUserLogin cho Identity: ' + identity);
+    }
+  </script>
+</body>
+
+</html>

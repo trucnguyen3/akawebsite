@@ -595,6 +595,10 @@ app.get('/guest-list', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'guest-list.html'));
 });
 
+app.get('/clevertaptesting', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'clevertaptesting.html'));
+});
+
 
 // =================================================================
 // 1. ENDPOINT WEBHOOK CHÍNH (YÊU CẦU BẢO MẬT KÉP: BEARER / BASIC AUTH)
