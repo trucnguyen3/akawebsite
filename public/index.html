@@ -712,6 +712,55 @@
         </div>
     </div>
 
+    <div id="ct-push-modal"
+        style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.5);align-items:center;justify-content:center;font-family:system-ui,sans-serif;">
+        <div
+            style="background:#fff;color:#111;width:min(520px,92vw);border-radius:12px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <strong style="font-size:16px;">CleverTap Event Log</strong>
+                <button id="ct-push-modal-close" type="button"
+                    style="border:0;background:#f1f5f9;padding:6px 10px;border-radius:6px;cursor:pointer;">Đóng</button>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <tbody id="ct-push-modal-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const modal = document.getElementById('ct-push-modal');
+            const tbody = document.getElementById('ct-push-modal-body');
+            const closeBtn = document.getElementById('ct-push-modal-close');
+
+            function openModal(detail) {
+                const rows = [['Event', detail.event], ...Object.entries(detail).filter(([k]) => k !== 'event')];
+                tbody.innerHTML = rows.map(([k, v]) => `
+          <tr>
+            <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;font-weight:600;width:120px;">${k}</td>
+            <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;word-break:break-all;">${String(v)}</td>
+          </tr>
+        `).join('');
+                modal.style.display = 'flex';
+            }
+
+            closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+            modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+            window.addEventListener('ct:push-permission', (e) => openModal(e.detail));
+
+            // Debug nhanh trong Console nếu muốn test mở modal mà không cần đổi quyền:
+            window.__openCtPushModal = (detail) => openModal(detail || {
+                event: 'Web Push Permission',
+                Status: 'granted',
+                Permission: 'granted',
+                Source: 'prompt',
+                Browser: navigator.userAgent,
+                Page: location.pathname,
+            });
+        })();
+    </script>
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const openCtidBtn = document.getElementById('btn-show-ctid');

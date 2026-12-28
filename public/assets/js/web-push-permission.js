@@ -86,6 +86,8 @@ document.addEventListener('DOMContentLoaded', () => {
       Browser: navigator.userAgent,
       Page: location.pathname,
     });
+
+    window.dispatchEvent(new CustomEvent('ct:push-permission', { detail: { event: EVENT_NAME, ...payload } }));
   }
 
   async function watchPermissionChange() {
