@@ -7,7 +7,6 @@ var clevertap = { event: [], profile: [], account: [], onUserLogin: [], notifica
         clevertap.account.push({ "id": "6Z4-44W-667Z" }, "sg1");
         clevertap.privacy.push({ optOut: false }); //set the flag to true, if the user of the device opts out of sharing their data
         clevertap.privacy.push({ useIP: false }); //set the flag to true, if the user agrees to share their IP data
-        clevertap.privacy.push({ serviceWorkerPath: "/sw.js" });
         (function () {
             var wzrk = document.createElement('script');
             wzrk.type = 'text/javascript';

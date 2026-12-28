@@ -40,6 +40,7 @@
                 serviceWorkerPath: 'sw.js'
             });
         });
+        */
 
         document.addEventListener('DOMContentLoaded', () => {
             const pushBtn = document.getElementById('btn-push');
@@ -70,7 +71,7 @@
                 });
             });
         });
-        */
+
         function triggerCleverTapPush() {
             if (!window.clevertap || !clevertap.notifications) return;
 
@@ -91,7 +92,7 @@
             }
 
             clevertap.notifications.push({
-                skipDialog: false,
+                skipDialog: true,
                 serviceWorkerPath: 'sw.js', // Nên dùng đường dẫn tuyệt đối tính từ root
             });
         }
