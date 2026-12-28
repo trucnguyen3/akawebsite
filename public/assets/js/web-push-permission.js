@@ -79,14 +79,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (previous === 'denied' && current === 'granted') status = 're-subscribed';
     if (previous === 'granted' && current === 'denied') status = 're-unsubscribed';
 
-    window.clevertap.event.push(EVENT_NAME, {
-      Status: status,       // granted | denied | re-subscribed | re-unsubscribed
-      Permission: current,  // granted | denied
-      Source: source,       // init | prompt | settings_change
+    const payload = {
+      Status: status,
+      Permission: current,
+      Source: source,
       Browser: navigator.userAgent,
       Page: location.pathname,
-    });
+    };
 
+    window.clevertap.event.push(EVENT_NAME, payload);
     window.dispatchEvent(new CustomEvent('ct:push-permission', { detail: { event: EVENT_NAME, ...payload } }));
   }
 
