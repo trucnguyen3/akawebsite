@@ -122,14 +122,34 @@
   </script>
   <script>
 
-    clevertap.notifications.push({
-      "titleText": "Would you like to receive Push Notifications?",
-      "bodyText": "We promise to only send you relevant content and give you updates on your transactions",
-      "okButtonText": "Sign me up!",
-      "rejectButtonText": "No thanks",
-      "okButtonColor": "#F28046",
-      "askAgainTimeInSeconds": 5,
-      "serviceWorkerPath": "sw.js",
+    function triggerCleverTapPush() {
+      if (!window.clevertap || !clevertap.notifications) return;
+
+      // Chặn nếu đang trên tab Chrome/Safari iOS (chưa mở từ Home Screen)
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      if (isIOS && !isStandalone) {
+        // Trên tab trình duyệt iOS gọi push sẽ không bật prompt hệ thống
+        return;
+      }
+
+      // Nếu browser không hỗ trợ Notification hoặc user đã quyết định rồi thì thôi
+      if (!('Notification' in window) || Notification.permission !== 'default') {
+        return;
+      }
+
+      clevertap.notifications.push({
+        skipDialog: true,
+        serviceWorkerPath: 'sw.js', // Nên dùng đường dẫn tuyệt đối tính từ root
+      });
+    }
+
+    document.addEventListener('click', triggerCleverTapPush, {
+      once: true,
+      capture: true,
     });
 
   </script>
