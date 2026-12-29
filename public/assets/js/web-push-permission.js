@@ -1,3 +1,4 @@
+/*
 const EVENT_NAME = 'Web Push Permission';
 
 // 1. Lấy trạng thái hiện tại
@@ -39,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
   trackPushStatus(getPushStatus(), 'init'); // ghi nhận trạng thái ban đầu
   watchPermissionChange();
 });
-
+*/
 
 /*
 (function () {
@@ -467,8 +468,6 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 */
 
-
-/*
 (function () {
   if (window.__ctPushTracking) return;
   window.__ctPushTracking = true;
@@ -480,6 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let inFlight = false;
 
+  /* ---------- Tracking ---------- */
   function getPushStatus() {
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {
       return 'unsupported';
@@ -546,6 +546,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /* ---------- Trigger ---------- */
   function hookRequestPermission() {
     if (!('Notification' in window) || !Notification.requestPermission) return;
     const original = Notification.requestPermission.bind(Notification);
@@ -605,5 +606,4 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     init();
   }
-}) ();
- */
+})();
