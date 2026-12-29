@@ -23,53 +23,6 @@
     })();
   </script>
   <script>
-    (function () {
-      const box = document.createElement('pre');
-      box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:45%;overflow:auto;' +
-        'margin:0;padding:8px;background:#000;color:#0f0;font-size:11px;z-index:2147483647;' +
-        'white-space:pre-wrap;pointer-events:none';
-      const lines = [];
-      function log(msg) {
-        lines.unshift(new Date().toLocaleTimeString() + ' ' + msg);
-        box.textContent = lines.slice(0, 20).join('\n');
-        if (!box.isConnected && document.body) document.body.appendChild(box);
-      }
-
-      if (window.Notification) {
-        const req = Notification.requestPermission.bind(Notification);
-        Notification.requestPermission = function (cb) {
-          log('>> requestPermission được gọi');
-          const r = req(cb);
-          if (r && r.then) r.then(v => log('>> kết quả: ' + v));
-          return r;
-        };
-      }
-      if (window.PushManager) {
-        const sub = PushManager.prototype.subscribe;
-        PushManager.prototype.subscribe = function (opts) {
-          log('>> pushManager.subscribe được gọi');
-          return sub.call(this, opts);
-        };
-      }
-
-      setInterval(async () => {
-        try {
-          const reg = await navigator.serviceWorker.getRegistration();
-          const state = reg && await reg.pushManager.permissionState({ userVisibleOnly: true });
-          const s = reg && await reg.pushManager.getSubscription();
-          log('perm=' + (window.Notification && Notification.permission) +
-            ' | pushState=' + state +
-            ' | sub=' + !!s +
-            ' | saved=' + localStorage.getItem('ct_last_push_status') +
-            ' | ct=' + !!(window.clevertap && window.clevertap.event));
-        } catch (e) {
-          log('lỗi: ' + e.message);
-        }
-      }, 2000);
-    })();
-  </script>
-
-  <script>
 
     function triggerCleverTapPush() {
       if (!window.clevertap || !clevertap.notifications) return;
