@@ -266,6 +266,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 })();
 */
+
+/*
 (function () {
   if (window.__ctPushTracking) return;
   window.__ctPushTracking = true;
@@ -277,8 +279,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const POLL_INTERVAL = 2000;
 
   let inFlight = false;
-
-  /* ---------- Bảng log ---------- */
   const lines = [];
   let box = null;
 
@@ -298,7 +298,6 @@ document.addEventListener('DOMContentLoaded', () => {
     box.textContent = lines.slice(-22).join('\n');
   }
 
-  /* ---------- Tracking ---------- */
   function getPushStatus() {
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {
       return 'unsupported';
@@ -371,7 +370,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  /* ---------- Trigger ---------- */
   function hookRequestPermission() {
     if (!('Notification' in window) || !Notification.requestPermission) return;
     const original = Notification.requestPermission.bind(Notification);
@@ -416,7 +414,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }, POLL_INTERVAL);
   }
 
-  /* ---------- Debug: chỉ ghi khi trạng thái thay đổi ---------- */
   function startDebug() {
     if (!DEBUG) return;
 
@@ -456,6 +453,147 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('visibilitychange', () => {
       log('>> visibility=' + document.visibilityState);
+      if (document.visibilityState === 'visible') safeTrack('return_to_page');
+    });
+    window.addEventListener('focus', () => safeTrack('return_to_page'));
+  }
+
+  hookRequestPermission();   // phải chạy trước khi gọi prompt xin quyền
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+*/
+
+(function () {
+  if (window.__ctPushTracking) return;
+  window.__ctPushTracking = true;
+
+  const EVENT_NAME = 'Web Push Permission';
+  const STORAGE_KEY = 'ct_last_push_status';
+  const TOKEN_TIMEOUT = 1000;      // không giữ event quá 1 giây để chờ token
+  const POLL_INTERVAL = 2000;
+
+  let inFlight = false;
+
+  /* ---------- Tracking ---------- */
+  function getPushStatus() {
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+      return 'unsupported';
+    }
+    return Notification.permission;
+  }
+
+  function readLastStatus() {
+    try {
+      return { ok: true, value: localStorage.getItem(STORAGE_KEY) };
+    } catch (e) {
+      return { ok: false, value: null };
+    }
+  }
+
+  function quickToken() {
+    const read = navigator.serviceWorker.getRegistration()
+      .then(reg => reg && reg.pushManager.getSubscription())
+      .then(sub => sub ? sub.endpoint : null)
+      .catch(() => null);
+    const timeout = new Promise(resolve => setTimeout(() => resolve(null), TOKEN_TIMEOUT));
+    return Promise.race([read, timeout]);
+  }
+
+  async function trackPushStatus(source) {
+    const current = getPushStatus();
+    if (current !== 'granted' && current !== 'denied') return;
+
+    const before = readLastStatus();
+    if (!before.ok || before.value === current) return;
+
+    const token = current === 'granted' ? await quickToken() : null;
+
+    if (getPushStatus() !== current) return;
+    const last = readLastStatus();
+    if (!last.ok || last.value === current) return;
+    if (!window.clevertap || !window.clevertap.event) return;
+
+    try {
+      localStorage.setItem(STORAGE_KEY, current);
+    } catch (e) {
+      return;
+    }
+
+    window.clevertap.event.push(EVENT_NAME, {
+      Status: (current === 'denied' && last.value === 'granted') ? 're-unsubscribed' : current,
+      Permission: current,  // granted | denied
+      Source: source,       // init | prompt | settings_change | return_to_page
+      PushToken: token ? token.slice(-32) : 'none',
+      Browser: navigator.userAgent,
+      Page: location.pathname,
+    });
+  }
+
+  // Tránh nhiều trigger chạy chồng nhau và bắn trùng event
+  async function safeTrack(source) {
+    if (inFlight) return;
+    inFlight = true;
+    try {
+      await trackPushStatus(source);
+    } catch (e) {
+    } finally {
+      inFlight = false;
+    }
+  }
+
+  /* ---------- Trigger ---------- */
+  function hookRequestPermission() {
+    if (!('Notification' in window) || !Notification.requestPermission) return;
+    const original = Notification.requestPermission.bind(Notification);
+
+    Notification.requestPermission = function (callback) {
+      // Gọi ngay, không await trước đó, để giữ thao tác của người dùng (iOS yêu cầu)
+      const result = original(callback);
+      if (result && result.then) {
+        result.then(() => safeTrack('prompt'), () => { });
+      }
+      return result;
+    };
+  }
+
+  async function watchPermissionChange() {
+    if (!navigator.permissions || !('Notification' in window)) return;
+    try {
+      let lastSeen = Notification.permission;
+      const p = await navigator.permissions.query({ name: 'notifications' });
+      p.onchange = () => {
+        const source = lastSeen === 'default' ? 'prompt' : 'settings_change';
+        lastSeen = Notification.permission;
+        safeTrack(source);
+      };
+    } catch (e) { }
+  }
+
+  // Dự phòng cho iOS/WebKit không bắn onchange
+  function pollPermission() {
+    let lastSeen = getPushStatus();
+    if (lastSeen === 'unsupported') return;
+
+    setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      const now = getPushStatus();
+      const source = lastSeen === 'default' ? 'prompt' : 'settings_change';
+      lastSeen = now;
+      safeTrack(source);
+    }, POLL_INTERVAL);
+  }
+
+  function init() {
+    safeTrack('init');
+    watchPermissionChange();
+    pollPermission();
+
+    document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') safeTrack('return_to_page');
     });
     window.addEventListener('focus', () => safeTrack('return_to_page'));
