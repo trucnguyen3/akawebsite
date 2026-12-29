@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 })();
 */
-
+/*
 (function () {
   if (window.__ctPushTracking) return;
   window.__ctPushTracking = true;
@@ -258,6 +258,210 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Gọi ngay, trước khi có nơi nào xin quyền
   hookRequestPermission();
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+*/
+(function () {
+  if (window.__ctPushTracking) return;
+  window.__ctPushTracking = true;
+
+  const DEBUG = true;              // test xong đổi thành false
+  const EVENT_NAME = 'Web Push Permission';
+  const STORAGE_KEY = 'ct_last_push_status';
+  const TOKEN_TIMEOUT = 1000;      // không giữ event quá 1 giây để chờ token
+  const POLL_INTERVAL = 2000;
+
+  let inFlight = false;
+
+  /* ---------- Bảng log ---------- */
+  const lines = [];
+  let box = null;
+
+  function log(msg) {
+    if (!DEBUG) return;
+    lines.push(new Date().toLocaleTimeString() + ' ' + msg);
+    if (lines.length > 40) lines.shift();
+    if (!document.body) return;
+    if (!box) {
+      box = document.createElement('pre');
+      box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:60%;overflow:hidden;' +
+        'display:flex;flex-direction:column;justify-content:flex-end;margin:0;padding:8px;' +
+        'background:#000;color:#0f0;font-size:10px;z-index:2147483647;' +
+        'white-space:pre-wrap;word-break:break-all;pointer-events:none';
+      document.body.appendChild(box);
+    }
+    box.textContent = lines.slice(-22).join('\n');
+  }
+
+  /* ---------- Tracking ---------- */
+  function getPushStatus() {
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+      return 'unsupported';
+    }
+    return Notification.permission;
+  }
+
+  function readLastStatus() {
+    try {
+      return { ok: true, value: localStorage.getItem(STORAGE_KEY) };
+    } catch (e) {
+      return { ok: false, value: null };
+    }
+  }
+
+  function quickToken() {
+    const read = navigator.serviceWorker.getRegistration()
+      .then(reg => reg && reg.pushManager.getSubscription())
+      .then(sub => sub ? sub.endpoint : null)
+      .catch(() => null);
+    const timeout = new Promise(resolve => setTimeout(() => resolve(null), TOKEN_TIMEOUT));
+    return Promise.race([read, timeout]);
+  }
+
+  async function trackPushStatus(source) {
+    const current = getPushStatus();
+    if (current !== 'granted' && current !== 'denied') return;
+
+    const before = readLastStatus();
+    if (!before.ok || before.value === current) return;
+    log('1. bắt đầu track, source=' + source);
+
+    const token = current === 'granted' ? await quickToken() : null;
+    log('2. token=' + !!token);
+
+    if (getPushStatus() !== current) return;
+    const last = readLastStatus();
+    if (!last.ok || last.value === current) return;
+    if (!window.clevertap || !window.clevertap.event) {
+      log('CleverTap chưa sẵn sàng');
+      return;
+    }
+
+    try {
+      localStorage.setItem(STORAGE_KEY, current);
+    } catch (e) {
+      return;
+    }
+
+    window.clevertap.event.push(EVENT_NAME, {
+      Status: (current === 'denied' && last.value === 'granted') ? 're-unsubscribed' : current,
+      Permission: current,
+      Source: source,       // init | prompt | settings_change | return_to_page
+      PushToken: token ? token.slice(-32) : 'none',
+      Browser: navigator.userAgent,
+      Page: location.pathname,
+    });
+    log('3. đã gọi event.push');
+  }
+
+  async function safeTrack(source) {
+    if (inFlight) return;
+    inFlight = true;
+    try {
+      await trackPushStatus(source);
+    } catch (e) {
+      log('lỗi: ' + e.message);
+    } finally {
+      inFlight = false;
+    }
+  }
+
+  /* ---------- Trigger ---------- */
+  function hookRequestPermission() {
+    if (!('Notification' in window) || !Notification.requestPermission) return;
+    const original = Notification.requestPermission.bind(Notification);
+
+    Notification.requestPermission = function (callback) {
+      log('>> requestPermission được gọi');
+      const result = original(callback);
+      if (result && result.then) {
+        result.then(value => {
+          log('>> kết quả: ' + value);
+          safeTrack('prompt');
+        }, () => { });
+      }
+      return result;
+    };
+  }
+
+  async function watchPermissionChange() {
+    if (!navigator.permissions || !('Notification' in window)) return;
+    try {
+      let lastSeen = Notification.permission;
+      const p = await navigator.permissions.query({ name: 'notifications' });
+      p.onchange = () => {
+        log('>> onchange');
+        const source = lastSeen === 'default' ? 'prompt' : 'settings_change';
+        lastSeen = Notification.permission;
+        safeTrack(source);
+      };
+    } catch (e) { }
+  }
+
+  function pollPermission() {
+    let lastSeen = getPushStatus();
+    if (lastSeen === 'unsupported') return;
+
+    setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      const now = getPushStatus();
+      const source = lastSeen === 'default' ? 'prompt' : 'settings_change';
+      lastSeen = now;
+      safeTrack(source);
+    }, POLL_INTERVAL);
+  }
+
+  /* ---------- Debug: chỉ ghi khi trạng thái thay đổi ---------- */
+  function startDebug() {
+    if (!DEBUG) return;
+
+    try {
+      new PerformanceObserver(list => {
+        list.getEntries().forEach(e => {
+          if (/clevertap|wzrkt/i.test(e.name)) log('NET ' + e.name.slice(0, 90));
+        });
+      }).observe({ entryTypes: ['resource'] });
+    } catch (e) { }
+
+    let previous = '';
+    setInterval(async () => {
+      let sub = '?';
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        sub = !!(reg && await reg.pushManager.getSubscription());
+      } catch (e) { }
+      const state = 'perm=' + getPushStatus() +
+        ' | sub=' + sub +
+        ' | saved=' + readLastStatus().value +
+        ' | ct=' + !!(window.clevertap && window.clevertap.event) +
+        ' | ' + document.visibilityState;
+      if (state !== previous) {
+        previous = state;
+        log(state);
+      }
+    }, 1000);
+  }
+
+  function init() {
+    log('init');
+    startDebug();
+    safeTrack('init');
+    watchPermissionChange();
+    pollPermission();
+
+    document.addEventListener('visibilitychange', () => {
+      log('>> visibility=' + document.visibilityState);
+      if (document.visibilityState === 'visible') safeTrack('return_to_page');
+    });
+    window.addEventListener('focus', () => safeTrack('return_to_page'));
+  }
+
+  hookRequestPermission();   // phải chạy trước khi gọi prompt xin quyền
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
